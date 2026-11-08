@@ -1,0 +1,602 @@
+--------- beginning of main
+11-08 16:14:35.557 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:14:35.760 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:35.964 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:14:36.170 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:36.374 D/MotionStreamer( 7456): frame lag 205ms
+11-08 16:14:36.577 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:36.781 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:36.985 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:37.189 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:37.391 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:37.594 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:14:37.798 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:14:38.002 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:38.205 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:38.409 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:38.614 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:38.818 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:39.021 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:39.225 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:39.429 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:39.633 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:39.837 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:40.041 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:40.245 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:40.448 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:40.652 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:40.856 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:41.059 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:41.265 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:14:41.468 D/MotionStreamer( 7456): frame lag 205ms
+11-08 16:14:41.672 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:41.878 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:42.081 D/MotionStreamer( 7456): frame lag 205ms
+11-08 16:14:42.085 D/MotionStreamer( 7456): att yaw=119.1 pitch=0.2 raw=3.3 idle=false cmd yaw=0.5 pitch=-0.6
+11-08 16:14:42.116 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:42.118 D/MotionStreamer( 7456): att yaw=119.1 pitch=0.2 raw=3.5 idle=false cmd yaw=0.5 pitch=-0.7
+11-08 16:14:42.155 D/MotionStreamer( 7456): att yaw=119.0 pitch=0.1 raw=5.0 idle=false cmd yaw=0.6 pitch=-0.8
+11-08 16:14:42.186 D/MotionStreamer( 7456): att yaw=119.4 pitch=0.3 raw=4.2 idle=false cmd yaw=0.7 pitch=-0.8
+11-08 16:14:42.220 D/MotionStreamer( 7456): att yaw=119.4 pitch=0.2 raw=1.2 idle=false cmd yaw=0.7 pitch=-0.9
+11-08 16:14:42.255 D/MotionStreamer( 7456): att yaw=119.4 pitch=0.2 raw=4.6 idle=false cmd yaw=0.8 pitch=-0.9
+11-08 16:14:42.287 D/MotionStreamer( 7456): att yaw=119.4 pitch=0.2 raw=3.8 idle=false cmd yaw=0.9 pitch=-0.9
+11-08 16:14:42.321 D/MotionStreamer( 7456): att yaw=119.6 pitch=0.2 raw=2.5 idle=false cmd yaw=0.9 pitch=-1.0
+11-08 16:14:42.356 D/MotionStreamer( 7456): att yaw=119.5 pitch=0.2 raw=4.3 idle=true cmd yaw=1.0 pitch=-1.0
+11-08 16:14:42.560 D/MotionStreamer( 7456): att yaw=120.3 pitch=0.4 raw=8.5 idle=false cmd yaw=1.5 pitch=-1.0
+11-08 16:14:42.590 D/MotionStreamer( 7456): frame lag 201ms
+11-08 16:14:42.593 D/MotionStreamer( 7456): att yaw=120.6 pitch=0.4 raw=7.6 idle=false cmd yaw=1.8 pitch=-0.9
+11-08 16:14:42.626 D/MotionStreamer( 7456): att yaw=121.3 pitch=0.5 raw=9.4 idle=false cmd yaw=2.4 pitch=-0.9
+11-08 16:14:42.661 D/MotionStreamer( 7456): att yaw=121.5 pitch=0.6 raw=13.7 idle=false cmd yaw=2.6 pitch=-0.8
+11-08 16:14:42.695 D/MotionStreamer( 7456): att yaw=121.8 pitch=0.6 raw=17.4 idle=false cmd yaw=2.9 pitch=-0.8
+11-08 16:14:42.730 D/MotionStreamer( 7456): att yaw=122.8 pitch=0.8 raw=14.4 idle=false cmd yaw=3.7 pitch=-0.7
+11-08 16:14:42.766 D/MotionStreamer( 7456): att yaw=123.4 pitch=1.0 raw=12.7 idle=false cmd yaw=4.4 pitch=-0.5
+11-08 16:14:42.798 D/MotionStreamer( 7456): att yaw=123.9 pitch=1.1 raw=9.0 idle=false cmd yaw=5.0 pitch=-0.4
+11-08 16:14:42.832 D/MotionStreamer( 7456): att yaw=124.1 pitch=1.1 raw=9.0 idle=false cmd yaw=5.2 pitch=-0.3
+11-08 16:14:42.865 D/MotionStreamer( 7456): att yaw=124.2 pitch=1.1 raw=9.4 idle=false cmd yaw=5.4 pitch=-0.3
+11-08 16:14:42.900 D/MotionStreamer( 7456): att yaw=124.9 pitch=1.2 raw=12.2 idle=false cmd yaw=6.0 pitch=-0.2
+11-08 16:14:42.934 D/MotionStreamer( 7456): att yaw=125.4 pitch=1.3 raw=12.1 idle=false cmd yaw=6.5 pitch=-0.1
+11-08 16:14:42.968 D/MotionStreamer( 7456): att yaw=125.6 pitch=1.4 raw=12.0 idle=false cmd yaw=6.8 pitch=-0.0
+11-08 16:14:43.002 D/MotionStreamer( 7456): att yaw=126.2 pitch=1.5 raw=12.0 idle=false cmd yaw=7.3 pitch=0.1
+11-08 16:14:43.037 D/MotionStreamer( 7456): att yaw=126.6 pitch=1.6 raw=10.6 idle=false cmd yaw=7.8 pitch=0.2
+11-08 16:14:43.070 D/MotionStreamer( 7456): att yaw=127.5 pitch=1.7 raw=12.2 idle=false cmd yaw=8.5 pitch=0.3
+11-08 16:14:43.106 D/MotionStreamer( 7456): att yaw=128.0 pitch=1.8 raw=9.2 idle=false cmd yaw=9.1 pitch=0.4
+11-08 16:14:43.140 D/MotionStreamer( 7456): att yaw=128.2 pitch=1.9 raw=9.9 idle=false cmd yaw=9.3 pitch=0.4
+11-08 16:14:43.174 D/MotionStreamer( 7456): att yaw=128.6 pitch=2.0 raw=13.6 idle=false cmd yaw=9.8 pitch=0.5
+11-08 16:14:43.208 D/MotionStreamer( 7456): att yaw=129.3 pitch=2.0 raw=11.5 idle=false cmd yaw=10.4 pitch=0.6
+11-08 16:14:43.243 D/MotionStreamer( 7456): att yaw=129.9 pitch=2.2 raw=18.5 idle=false cmd yaw=11.0 pitch=0.7
+11-08 16:14:43.278 D/MotionStreamer( 7456): att yaw=130.8 pitch=2.2 raw=22.4 idle=false cmd yaw=11.7 pitch=0.8
+11-08 16:14:43.312 D/MotionStreamer( 7456): att yaw=131.3 pitch=2.3 raw=23.2 idle=false cmd yaw=12.4 pitch=0.9
+11-08 16:14:43.345 D/MotionStreamer( 7456): att yaw=132.4 pitch=2.5 raw=20.1 idle=false cmd yaw=13.2 pitch=1.1
+11-08 16:14:43.380 D/MotionStreamer( 7456): att yaw=133.3 pitch=2.8 raw=10.7 idle=false cmd yaw=14.1 pitch=1.3
+11-08 16:14:43.414 D/MotionStreamer( 7456): att yaw=133.8 pitch=3.0 raw=16.7 idle=false cmd yaw=14.8 pitch=1.5
+11-08 16:14:43.448 D/MotionStreamer( 7456): att yaw=134.2 pitch=3.0 raw=20.3 idle=false cmd yaw=15.4 pitch=1.6
+11-08 16:14:43.481 D/MotionStreamer( 7456): att yaw=135.2 pitch=3.2 raw=15.4 idle=false cmd yaw=16.1 pitch=1.8
+11-08 16:14:43.516 D/MotionStreamer( 7456): att yaw=135.8 pitch=3.5 raw=9.8 idle=false cmd yaw=16.8 pitch=2.0
+11-08 16:14:43.550 D/MotionStreamer( 7456): att yaw=136.6 pitch=3.6 raw=14.2 idle=false cmd yaw=17.5 pitch=2.1
+11-08 16:14:43.584 D/MotionStreamer( 7456): att yaw=137.2 pitch=3.7 raw=19.3 idle=false cmd yaw=18.2 pitch=2.2
+11-08 16:14:43.618 D/MotionStreamer( 7456): att yaw=137.6 pitch=3.8 raw=23.6 idle=false cmd yaw=18.8 pitch=2.3
+11-08 16:14:43.652 D/MotionStreamer( 7456): att yaw=138.5 pitch=4.1 raw=16.7 idle=false cmd yaw=19.5 pitch=2.5
+11-08 16:14:43.687 D/MotionStreamer( 7456): att yaw=139.0 pitch=4.3 raw=9.6 idle=false cmd yaw=20.1 pitch=2.8
+11-08 16:14:43.722 D/MotionStreamer( 7456): att yaw=139.6 pitch=4.3 raw=22.7 idle=false cmd yaw=20.7 pitch=2.9
+11-08 16:14:43.754 D/MotionStreamer( 7456): att yaw=140.1 pitch=4.3 raw=21.1 idle=false cmd yaw=21.3 pitch=3.0
+11-08 16:14:43.789 D/MotionStreamer( 7456): att yaw=141.0 pitch=4.5 raw=10.3 idle=false cmd yaw=22.0 pitch=3.1
+11-08 16:14:43.822 D/MotionStreamer( 7456): att yaw=141.5 pitch=4.7 raw=11.5 idle=false cmd yaw=22.6 pitch=3.2
+11-08 16:14:43.857 D/MotionStreamer( 7456): att yaw=141.9 pitch=4.7 raw=5.6 idle=false cmd yaw=23.1 pitch=3.3
+11-08 16:14:43.890 D/MotionStreamer( 7456): att yaw=142.3 pitch=4.8 raw=14.8 idle=false cmd yaw=23.4 pitch=3.4
+11-08 16:14:43.925 D/MotionStreamer( 7456): att yaw=142.6 pitch=4.9 raw=19.7 idle=false cmd yaw=23.8 pitch=3.5
+11-08 16:14:43.959 D/MotionStreamer( 7456): att yaw=143.5 pitch=5.1 raw=8.4 idle=false cmd yaw=24.5 pitch=3.6
+11-08 16:14:43.992 D/MotionStreamer( 7456): att yaw=144.3 pitch=5.3 raw=14.2 idle=false cmd yaw=25.2 pitch=3.8
+11-08 16:14:44.026 D/MotionStreamer( 7456): att yaw=145.1 pitch=5.3 raw=18.7 idle=false cmd yaw=26.0 pitch=3.9
+11-08 16:14:44.062 D/MotionStreamer( 7456): att yaw=145.5 pitch=5.3 raw=21.0 idle=false cmd yaw=26.6 pitch=3.9
+11-08 16:14:44.095 D/MotionStreamer( 7456): att yaw=146.4 pitch=5.6 raw=15.2 idle=false cmd yaw=27.4 pitch=4.1
+11-08 16:14:44.130 D/MotionStreamer( 7456): att yaw=147.1 pitch=5.8 raw=18.4 idle=false cmd yaw=28.1 pitch=4.3
+11-08 16:14:44.164 D/MotionStreamer( 7456): att yaw=148.1 pitch=6.0 raw=20.3 idle=false cmd yaw=28.9 pitch=4.5
+11-08 16:14:44.200 D/MotionStreamer( 7456): att yaw=149.1 pitch=6.3 raw=22.7 idle=false cmd yaw=29.9 pitch=4.7
+11-08 16:14:44.233 D/MotionStreamer( 7456): att yaw=149.7 pitch=6.4 raw=21.9 idle=false cmd yaw=30.6 pitch=4.9
+11-08 16:14:44.266 D/MotionStreamer( 7456): att yaw=150.7 pitch=6.8 raw=18.1 idle=false cmd yaw=31.5 pitch=5.2
+11-08 16:14:44.301 D/MotionStreamer( 7456): att yaw=151.5 pitch=7.2 raw=21.4 idle=false cmd yaw=32.4 pitch=5.5
+11-08 16:14:44.335 D/MotionStreamer( 7456): att yaw=152.5 pitch=7.4 raw=17.4 idle=false cmd yaw=33.3 pitch=5.8
+11-08 16:14:44.369 D/MotionStreamer( 7456): att yaw=153.4 pitch=7.6 raw=17.4 idle=false cmd yaw=34.2 pitch=6.0
+11-08 16:14:44.403 D/MotionStreamer( 7456): att yaw=153.9 pitch=7.7 raw=18.0 idle=false cmd yaw=34.9 pitch=6.2
+11-08 16:14:44.437 D/MotionStreamer( 7456): att yaw=155.0 pitch=8.0 raw=26.4 idle=false cmd yaw=35.8 pitch=6.5
+11-08 16:14:44.472 D/MotionStreamer( 7456): att yaw=156.2 pitch=8.3 raw=22.5 idle=false cmd yaw=36.8 pitch=6.7
+11-08 16:14:44.506 D/MotionStreamer( 7456): att yaw=157.1 pitch=8.7 raw=13.8 idle=false cmd yaw=37.8 pitch=7.0
+11-08 16:14:44.540 D/MotionStreamer( 7456): att yaw=157.5 pitch=8.8 raw=10.0 idle=false cmd yaw=38.5 pitch=7.2
+11-08 16:14:44.574 D/MotionStreamer( 7456): att yaw=158.2 pitch=8.9 raw=18.7 idle=false cmd yaw=39.2 pitch=7.4
+11-08 16:14:44.608 D/MotionStreamer( 7456): att yaw=159.1 pitch=9.2 raw=11.8 idle=false cmd yaw=40.0 pitch=7.6
+11-08 16:14:44.641 D/MotionStreamer( 7456): att yaw=159.6 pitch=9.3 raw=8.7 idle=false cmd yaw=40.7 pitch=7.8
+11-08 16:14:44.677 D/MotionStreamer( 7456): att yaw=160.2 pitch=9.5 raw=10.3 idle=false cmd yaw=41.3 pitch=8.0
+11-08 16:14:44.712 D/MotionStreamer( 7456): att yaw=160.6 pitch=9.5 raw=11.1 idle=false cmd yaw=41.7 pitch=8.1
+11-08 16:14:44.746 D/MotionStreamer( 7456): att yaw=161.3 pitch=9.7 raw=16.5 idle=false cmd yaw=42.4 pitch=8.2
+11-08 16:14:44.780 D/MotionStreamer( 7456): att yaw=162.2 pitch=9.9 raw=16.1 idle=false cmd yaw=43.1 pitch=8.4
+11-08 16:14:44.815 D/MotionStreamer( 7456): att yaw=163.0 pitch=10.2 raw=15.2 idle=false cmd yaw=43.9 pitch=8.6
+11-08 16:14:44.847 D/MotionStreamer( 7456): att yaw=163.8 pitch=10.4 raw=13.4 idle=false cmd yaw=44.7 pitch=8.9
+11-08 16:14:44.882 D/MotionStreamer( 7456): att yaw=164.4 pitch=10.5 raw=11.6 idle=false cmd yaw=45.4 pitch=9.0
+11-08 16:14:44.915 D/MotionStreamer( 7456): att yaw=165.0 pitch=10.7 raw=5.3 idle=false cmd yaw=46.0 pitch=9.2
+11-08 16:14:44.950 D/MotionStreamer( 7456): att yaw=165.4 pitch=10.8 raw=7.6 idle=false cmd yaw=46.6 pitch=9.4
+11-08 16:14:44.985 D/MotionStreamer( 7456): att yaw=165.9 pitch=10.9 raw=5.9 idle=false cmd yaw=47.1 pitch=9.5
+11-08 16:14:45.019 D/MotionStreamer( 7456): att yaw=166.1 pitch=11.0 raw=6.4 idle=false cmd yaw=47.3 pitch=9.5
+11-08 16:14:45.052 D/MotionStreamer( 7456): att yaw=166.7 pitch=11.0 raw=18.6 idle=false cmd yaw=47.8 pitch=9.6
+11-08 16:14:45.088 D/MotionStreamer( 7456): att yaw=167.8 pitch=11.2 raw=21.4 idle=false cmd yaw=48.7 pitch=9.8
+11-08 16:14:45.122 D/MotionStreamer( 7456): att yaw=168.7 pitch=11.6 raw=14.0 idle=false cmd yaw=49.5 pitch=10.0
+11-08 16:14:45.155 D/MotionStreamer( 7456): att yaw=169.3 pitch=11.9 raw=7.5 idle=false cmd yaw=50.3 pitch=10.3
+11-08 16:14:45.192 D/MotionStreamer( 7456): att yaw=169.6 pitch=12.0 raw=12.0 idle=false cmd yaw=50.7 pitch=10.4
+11-08 16:14:45.225 D/MotionStreamer( 7456): att yaw=170.1 pitch=12.1 raw=16.3 idle=false cmd yaw=51.3 pitch=10.6
+11-08 16:14:45.259 D/MotionStreamer( 7456): att yaw=170.9 pitch=12.3 raw=10.8 idle=false cmd yaw=52.0 pitch=10.8
+11-08 16:14:45.293 D/MotionStreamer( 7456): att yaw=171.3 pitch=12.6 raw=3.8 idle=false cmd yaw=52.5 pitch=11.0
+11-08 16:14:45.328 D/MotionStreamer( 7456): att yaw=172.0 pitch=12.7 raw=12.8 idle=false cmd yaw=53.1 pitch=11.2
+11-08 16:14:45.361 D/MotionStreamer( 7456): att yaw=172.4 pitch=12.7 raw=7.2 idle=false cmd yaw=53.5 pitch=11.3
+11-08 16:14:45.395 D/MotionStreamer( 7456): att yaw=172.8 pitch=12.7 raw=5.8 idle=false cmd yaw=54.0 pitch=11.3
+11-08 16:14:45.429 D/MotionStreamer( 7456): att yaw=173.2 pitch=12.8 raw=5.3 idle=false cmd yaw=54.3 pitch=11.4
+11-08 16:14:45.464 D/MotionStreamer( 7456): att yaw=173.6 pitch=12.9 raw=3.9 idle=false cmd yaw=54.7 pitch=11.5
+11-08 16:14:45.498 D/MotionStreamer( 7456): att yaw=174.0 pitch=12.9 raw=12.2 idle=false cmd yaw=55.2 pitch=11.5
+11-08 16:14:45.532 D/MotionStreamer( 7456): att yaw=174.3 pitch=12.9 raw=11.9 idle=false cmd yaw=55.5 pitch=11.5
+11-08 16:14:45.566 D/MotionStreamer( 7456): att yaw=174.9 pitch=13.1 raw=5.7 idle=false cmd yaw=56.0 pitch=11.7
+11-08 16:14:45.601 D/MotionStreamer( 7456): att yaw=175.3 pitch=13.2 raw=6.3 idle=false cmd yaw=56.4 pitch=11.7
+11-08 16:14:45.635 D/MotionStreamer( 7456): att yaw=175.7 pitch=13.3 raw=4.7 idle=false cmd yaw=56.9 pitch=11.9
+11-08 16:14:45.670 D/MotionStreamer( 7456): att yaw=175.9 pitch=13.3 raw=4.0 idle=false cmd yaw=57.1 pitch=11.9
+11-08 16:14:45.704 D/MotionStreamer( 7456): att yaw=176.3 pitch=13.4 raw=12.9 idle=false cmd yaw=57.5 pitch=12.0
+11-08 16:14:45.737 D/MotionStreamer( 7456): att yaw=177.1 pitch=13.6 raw=16.8 idle=false cmd yaw=58.1 pitch=12.1
+11-08 16:14:45.772 D/MotionStreamer( 7456): att yaw=177.8 pitch=13.9 raw=10.2 idle=false cmd yaw=58.8 pitch=12.3
+11-08 16:14:45.806 D/MotionStreamer( 7456): att yaw=178.4 pitch=14.1 raw=1.9 idle=false cmd yaw=59.5 pitch=12.6
+11-08 16:14:45.840 D/MotionStreamer( 7456): att yaw=178.5 pitch=14.1 raw=3.1 idle=false cmd yaw=59.7 pitch=12.6
+11-08 16:14:45.874 D/MotionStreamer( 7456): att yaw=178.7 pitch=14.1 raw=1.1 idle=false cmd yaw=59.8 pitch=12.7
+11-08 16:14:45.907 D/MotionStreamer( 7456): att yaw=178.9 pitch=14.0 raw=2.4 idle=false cmd yaw=60.1 pitch=12.7
+11-08 16:14:45.941 D/MotionStreamer( 7456): att yaw=179.2 pitch=14.0 raw=1.8 idle=false cmd yaw=60.3 pitch=12.7
+11-08 16:14:45.976 D/MotionStreamer( 7456): att yaw=179.3 pitch=14.0 raw=1.4 idle=false cmd yaw=60.5 pitch=12.7
+11-08 16:14:46.010 D/MotionStreamer( 7456): att yaw=179.5 pitch=14.0 raw=1.8 idle=false cmd yaw=60.7 pitch=12.7
+11-08 16:14:46.044 D/MotionStreamer( 7456): att yaw=179.7 pitch=14.0 raw=2.4 idle=false cmd yaw=60.9 pitch=12.7
+11-08 16:14:46.078 D/MotionStreamer( 7456): att yaw=180.0 pitch=14.1 raw=0.9 idle=false cmd yaw=61.1 pitch=12.7
+11-08 16:14:46.113 D/MotionStreamer( 7456): att yaw=-179.8 pitch=14.1 raw=1.7 idle=false cmd yaw=61.3 pitch=12.7
+11-08 16:14:46.147 D/MotionStreamer( 7456): att yaw=-179.7 pitch=14.0 raw=1.3 idle=false cmd yaw=61.5 pitch=12.7
+11-08 16:14:46.182 D/MotionStreamer( 7456): att yaw=-179.5 pitch=14.0 raw=2.7 idle=false cmd yaw=61.6 pitch=12.7
+11-08 16:14:46.215 D/MotionStreamer( 7456): att yaw=-179.4 pitch=14.0 raw=3.8 idle=false cmd yaw=61.8 pitch=12.7
+11-08 16:14:46.249 D/MotionStreamer( 7456): att yaw=-179.0 pitch=14.0 raw=2.0 idle=false cmd yaw=62.1 pitch=12.7
+11-08 16:14:46.283 D/MotionStreamer( 7456): att yaw=-178.9 pitch=13.9 raw=1.8 idle=false cmd yaw=62.3 pitch=12.7
+11-08 16:14:46.317 D/MotionStreamer( 7456): att yaw=-178.7 pitch=13.9 raw=2.2 idle=false cmd yaw=62.5 pitch=12.6
+11-08 16:14:46.352 D/MotionStreamer( 7456): att yaw=-178.6 pitch=13.9 raw=4.5 idle=false cmd yaw=62.6 pitch=12.6
+11-08 16:14:46.386 D/MotionStreamer( 7456): att yaw=-178.3 pitch=13.8 raw=2.5 idle=false cmd yaw=62.8 pitch=12.6
+11-08 16:14:46.421 D/MotionStreamer( 7456): att yaw=-178.2 pitch=13.8 raw=1.1 idle=false cmd yaw=63.0 pitch=12.6
+11-08 16:14:46.454 D/MotionStreamer( 7456): att yaw=-178.0 pitch=13.8 raw=2.9 idle=false cmd yaw=63.2 pitch=12.5
+11-08 16:14:46.488 D/MotionStreamer( 7456): att yaw=-177.8 pitch=13.8 raw=1.1 idle=false cmd yaw=63.4 pitch=12.5
+11-08 16:14:46.522 D/MotionStreamer( 7456): att yaw=-177.8 pitch=13.8 raw=1.4 idle=false cmd yaw=63.5 pitch=12.5
+11-08 16:14:46.557 D/MotionStreamer( 7456): att yaw=-177.7 pitch=13.8 raw=1.0 idle=false cmd yaw=63.6 pitch=12.5
+11-08 16:14:46.590 D/MotionStreamer( 7456): att yaw=-177.6 pitch=13.8 raw=0.7 idle=false cmd yaw=63.7 pitch=12.5
+11-08 16:14:46.624 D/MotionStreamer( 7456): att yaw=-177.6 pitch=13.8 raw=0.5 idle=false cmd yaw=63.8 pitch=12.5
+11-08 16:14:46.660 D/MotionStreamer( 7456): att yaw=-177.5 pitch=13.8 raw=0.5 idle=false cmd yaw=63.8 pitch=12.5
+11-08 16:14:46.693 D/MotionStreamer( 7456): att yaw=-177.1 pitch=13.7 raw=0.6 idle=false cmd yaw=64.1 pitch=12.5
+11-08 16:14:46.726 D/MotionStreamer( 7456): att yaw=-177.0 pitch=13.7 raw=1.2 idle=false cmd yaw=64.2 pitch=12.5
+11-08 16:14:46.760 D/MotionStreamer( 7456): att yaw=-176.9 pitch=13.7 raw=1.9 idle=false cmd yaw=64.3 pitch=12.5
+11-08 16:14:46.794 D/MotionStreamer( 7456): att yaw=-176.9 pitch=13.7 raw=0.7 idle=false cmd yaw=64.4 pitch=12.5
+11-08 16:14:46.828 D/MotionStreamer( 7456): att yaw=-176.8 pitch=13.7 raw=0.7 idle=false cmd yaw=64.5 pitch=12.4
+11-08 16:14:46.862 D/MotionStreamer( 7456): att yaw=-176.7 pitch=13.7 raw=0.8 idle=false cmd yaw=64.6 pitch=12.4
+11-08 16:14:46.896 D/MotionStreamer( 7456): att yaw=-176.7 pitch=13.7 raw=2.8 idle=false cmd yaw=64.7 pitch=12.4
+11-08 16:14:46.930 D/MotionStreamer( 7456): att yaw=-176.7 pitch=13.7 raw=1.7 idle=false cmd yaw=64.7 pitch=12.4
+11-08 16:14:46.965 D/MotionStreamer( 7456): att yaw=-176.6 pitch=13.6 raw=0.9 idle=false cmd yaw=64.8 pitch=12.4
+11-08 16:14:46.998 D/MotionStreamer( 7456): att yaw=-176.6 pitch=13.6 raw=1.1 idle=false cmd yaw=64.8 pitch=12.4
+11-08 16:14:47.032 D/MotionStreamer( 7456): att yaw=-176.5 pitch=13.6 raw=1.7 idle=false cmd yaw=64.9 pitch=12.4
+11-08 16:14:47.067 D/MotionStreamer( 7456): att yaw=-176.5 pitch=13.6 raw=2.2 idle=false cmd yaw=65.0 pitch=12.4
+11-08 16:14:47.101 D/MotionStreamer( 7456): att yaw=-176.3 pitch=13.6 raw=0.5 idle=false cmd yaw=65.0 pitch=12.4
+11-08 16:14:47.134 D/MotionStreamer( 7456): att yaw=-176.0 pitch=13.6 raw=1.0 idle=false cmd yaw=65.2 pitch=12.3
+11-08 16:14:47.171 D/MotionStreamer( 7456): att yaw=-176.0 pitch=13.6 raw=1.0 idle=false cmd yaw=65.3 pitch=12.3
+11-08 16:14:47.204 D/MotionStreamer( 7456): att yaw=-175.9 pitch=13.6 raw=1.4 idle=false cmd yaw=65.4 pitch=12.3
+11-08 16:14:47.238 D/MotionStreamer( 7456): att yaw=-176.0 pitch=13.6 raw=0.8 idle=false cmd yaw=65.4 pitch=12.3
+11-08 16:14:47.272 D/MotionStreamer( 7456): att yaw=-175.9 pitch=13.6 raw=0.9 idle=true cmd yaw=65.5 pitch=12.3
+11-08 16:14:47.673 D/MotionStreamer( 7456): frame lag 201ms
+11-08 16:14:47.675 D/MotionStreamer( 7456): att yaw=-175.3 pitch=13.6 raw=1.2 idle=true cmd yaw=65.5 pitch=12.3
+11-08 16:14:47.877 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:14:48.083 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:48.086 D/MotionStreamer( 7456): att yaw=-174.8 pitch=13.6 raw=0.9 idle=true cmd yaw=65.5 pitch=12.3
+11-08 16:14:48.286 D/MotionStreamer( 7456): frame lag 206ms
+11-08 16:14:48.491 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:48.494 D/MotionStreamer( 7456): att yaw=-174.5 pitch=13.5 raw=3.1 idle=false cmd yaw=66.5 pitch=12.2
+11-08 16:14:48.526 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:48.529 D/MotionStreamer( 7456): att yaw=-174.5 pitch=13.4 raw=2.1 idle=false cmd yaw=66.7 pitch=12.2
+11-08 16:14:48.562 D/MotionStreamer( 7456): att yaw=-174.5 pitch=13.4 raw=1.6 idle=false cmd yaw=66.8 pitch=12.2
+11-08 16:14:48.596 D/MotionStreamer( 7456): att yaw=-174.6 pitch=13.4 raw=2.4 idle=false cmd yaw=66.8 pitch=12.2
+11-08 16:14:48.630 D/MotionStreamer( 7456): att yaw=-174.5 pitch=13.4 raw=1.4 idle=false cmd yaw=66.9 pitch=12.2
+11-08 16:14:48.665 D/MotionStreamer( 7456): att yaw=-174.4 pitch=13.4 raw=1.4 idle=false cmd yaw=66.9 pitch=12.1
+11-08 16:14:48.698 D/MotionStreamer( 7456): att yaw=-174.5 pitch=13.4 raw=1.9 idle=true cmd yaw=67.0 pitch=12.1
+11-08 16:14:49.101 D/MotionStreamer( 7456): frame lag 201ms
+11-08 16:14:49.303 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:49.506 D/MotionStreamer( 7456): frame lag 201ms
+11-08 16:14:49.512 D/MotionStreamer( 7456): att yaw=-174.7 pitch=13.0 raw=8.6 idle=true cmd yaw=67.0 pitch=11.9
+11-08 16:14:49.710 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:49.713 D/MotionStreamer( 7456): att yaw=-176.3 pitch=12.1 raw=5.8 idle=false cmd yaw=66.0 pitch=11.3
+11-08 16:14:49.745 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:49.746 D/MotionStreamer( 7456): att yaw=-176.3 pitch=12.1 raw=7.2 idle=false cmd yaw=65.9 pitch=11.2
+11-08 16:14:49.781 D/MotionStreamer( 7456): att yaw=-176.8 pitch=12.0 raw=8.1 idle=false cmd yaw=65.5 pitch=11.0
+11-08 16:14:49.814 D/MotionStreamer( 7456): att yaw=-177.0 pitch=11.8 raw=7.2 idle=false cmd yaw=65.2 pitch=10.8
+11-08 16:14:49.848 D/MotionStreamer( 7456): att yaw=-177.0 pitch=11.7 raw=7.7 idle=false cmd yaw=65.1 pitch=10.7
+11-08 16:14:49.882 D/MotionStreamer( 7456): att yaw=-177.2 pitch=11.6 raw=6.8 idle=false cmd yaw=65.0 pitch=10.6
+11-08 16:14:49.917 D/MotionStreamer( 7456): att yaw=-177.4 pitch=11.5 raw=5.4 idle=false cmd yaw=64.8 pitch=10.5
+11-08 16:14:49.949 D/MotionStreamer( 7456): att yaw=-177.6 pitch=11.4 raw=7.5 idle=false cmd yaw=64.6 pitch=10.4
+11-08 16:14:49.984 D/MotionStreamer( 7456): att yaw=-178.0 pitch=11.2 raw=12.2 idle=false cmd yaw=64.2 pitch=10.2
+11-08 16:14:50.018 D/MotionStreamer( 7456): att yaw=-178.5 pitch=11.0 raw=9.9 idle=false cmd yaw=63.7 pitch=10.0
+11-08 16:14:50.052 D/MotionStreamer( 7456): att yaw=-178.7 pitch=10.9 raw=10.6 idle=false cmd yaw=63.5 pitch=9.9
+11-08 16:14:50.085 D/MotionStreamer( 7456): att yaw=-179.2 pitch=10.7 raw=15.0 idle=false cmd yaw=63.0 pitch=9.6
+11-08 16:14:50.120 D/MotionStreamer( 7456): att yaw=-179.8 pitch=10.5 raw=11.1 idle=false cmd yaw=62.5 pitch=9.4
+11-08 16:14:50.154 D/MotionStreamer( 7456): att yaw=179.8 pitch=10.2 raw=10.8 idle=false cmd yaw=62.1 pitch=9.2
+11-08 16:14:50.190 D/MotionStreamer( 7456): att yaw=179.6 pitch=10.1 raw=10.2 idle=false cmd yaw=61.9 pitch=9.1
+11-08 16:14:50.221 D/MotionStreamer( 7456): att yaw=179.2 pitch=9.9 raw=8.5 idle=false cmd yaw=61.5 pitch=8.9
+11-08 16:14:50.255 D/MotionStreamer( 7456): att yaw=178.8 pitch=9.7 raw=20.2 idle=false cmd yaw=61.1 pitch=8.7
+11-08 16:14:50.289 D/MotionStreamer( 7456): att yaw=178.2 pitch=9.5 raw=20.9 idle=false cmd yaw=60.5 pitch=8.4
+11-08 16:14:50.324 D/MotionStreamer( 7456): att yaw=177.4 pitch=9.1 raw=19.1 idle=false cmd yaw=59.8 pitch=8.1
+11-08 16:14:50.358 D/MotionStreamer( 7456): att yaw=176.9 pitch=8.9 raw=19.7 idle=false cmd yaw=59.2 pitch=7.8
+11-08 16:14:50.392 D/MotionStreamer( 7456): att yaw=176.2 pitch=8.6 raw=12.3 idle=false cmd yaw=58.6 pitch=7.5
+11-08 16:14:50.425 D/MotionStreamer( 7456): att yaw=175.7 pitch=8.2 raw=15.8 idle=false cmd yaw=58.0 pitch=7.2
+11-08 16:14:50.460 D/MotionStreamer( 7456): att yaw=174.9 pitch=8.1 raw=17.3 idle=false cmd yaw=57.3 pitch=7.0
+11-08 16:14:50.493 D/MotionStreamer( 7456): att yaw=174.5 pitch=8.0 raw=18.4 idle=false cmd yaw=56.8 pitch=6.9
+11-08 16:14:50.528 D/MotionStreamer( 7456): att yaw=173.8 pitch=7.6 raw=16.9 idle=false cmd yaw=56.2 pitch=6.6
+11-08 16:14:50.562 D/MotionStreamer( 7456): att yaw=173.1 pitch=7.4 raw=11.2 idle=false cmd yaw=55.5 pitch=6.3
+11-08 16:14:50.597 D/MotionStreamer( 7456): att yaw=172.6 pitch=7.2 raw=9.1 idle=false cmd yaw=54.9 pitch=6.1
+11-08 16:14:50.631 D/MotionStreamer( 7456): att yaw=172.1 pitch=7.0 raw=13.0 idle=false cmd yaw=54.3 pitch=5.9
+11-08 16:14:50.664 D/MotionStreamer( 7456): att yaw=171.7 pitch=6.9 raw=12.8 idle=false cmd yaw=54.0 pitch=5.8
+11-08 16:14:50.698 D/MotionStreamer( 7456): att yaw=171.1 pitch=6.8 raw=15.9 idle=false cmd yaw=53.4 pitch=5.7
+11-08 16:14:50.732 D/MotionStreamer( 7456): att yaw=170.2 pitch=6.6 raw=15.6 idle=false cmd yaw=52.7 pitch=5.5
+11-08 16:14:50.766 D/MotionStreamer( 7456): att yaw=169.8 pitch=6.3 raw=13.5 idle=false cmd yaw=52.1 pitch=5.2
+11-08 16:14:50.803 D/MotionStreamer( 7456): att yaw=169.5 pitch=6.2 raw=11.2 idle=false cmd yaw=51.8 pitch=5.1
+11-08 16:14:50.835 D/MotionStreamer( 7456): att yaw=169.2 pitch=6.1 raw=9.9 idle=false cmd yaw=51.5 pitch=5.0
+11-08 16:14:50.869 D/MotionStreamer( 7456): att yaw=168.4 pitch=5.9 raw=11.4 idle=false cmd yaw=50.8 pitch=4.8
+11-08 16:14:50.903 D/MotionStreamer( 7456): att yaw=168.1 pitch=5.8 raw=12.8 idle=false cmd yaw=50.3 pitch=4.7
+11-08 16:14:50.937 D/MotionStreamer( 7456): att yaw=167.2 pitch=5.6 raw=10.9 idle=false cmd yaw=49.6 pitch=4.5
+11-08 16:14:50.972 D/MotionStreamer( 7456): att yaw=166.9 pitch=5.5 raw=16.5 idle=false cmd yaw=49.1 pitch=4.3
+11-08 16:14:51.005 D/MotionStreamer( 7456): att yaw=165.9 pitch=5.3 raw=16.8 idle=false cmd yaw=48.4 pitch=4.2
+11-08 16:14:51.039 D/MotionStreamer( 7456): att yaw=165.2 pitch=5.1 raw=12.3 idle=false cmd yaw=47.7 pitch=4.0
+11-08 16:14:51.074 D/MotionStreamer( 7456): att yaw=164.5 pitch=4.8 raw=23.2 idle=false cmd yaw=46.9 pitch=3.7
+11-08 16:14:51.109 D/MotionStreamer( 7456): att yaw=163.9 pitch=4.7 raw=22.8 idle=false cmd yaw=46.3 pitch=3.6
+11-08 16:14:51.142 D/MotionStreamer( 7456): att yaw=162.8 pitch=4.4 raw=23.8 idle=false cmd yaw=45.4 pitch=3.3
+11-08 16:14:51.178 D/MotionStreamer( 7456): att yaw=161.5 pitch=4.1 raw=20.0 idle=false cmd yaw=44.3 pitch=3.1
+11-08 16:14:51.211 D/MotionStreamer( 7456): att yaw=161.1 pitch=3.8 raw=12.0 idle=false cmd yaw=43.6 pitch=2.8
+11-08 16:14:51.246 D/MotionStreamer( 7456): att yaw=160.4 pitch=3.7 raw=16.0 idle=false cmd yaw=42.9 pitch=2.6
+11-08 16:14:51.281 D/MotionStreamer( 7456): att yaw=160.0 pitch=3.6 raw=15.7 idle=false cmd yaw=42.3 pitch=2.4
+11-08 16:14:51.314 D/MotionStreamer( 7456): att yaw=159.0 pitch=3.5 raw=20.8 idle=false cmd yaw=41.5 pitch=2.3
+11-08 16:14:51.349 D/MotionStreamer( 7456): att yaw=157.9 pitch=3.2 raw=23.8 idle=false cmd yaw=40.6 pitch=2.1
+11-08 16:14:51.382 D/MotionStreamer( 7456): att yaw=156.7 pitch=2.9 raw=18.9 idle=false cmd yaw=39.5 pitch=1.9
+11-08 16:14:51.417 D/MotionStreamer( 7456): att yaw=155.8 pitch=2.8 raw=16.8 idle=false cmd yaw=38.5 pitch=1.7
+11-08 16:14:51.452 D/MotionStreamer( 7456): att yaw=155.3 pitch=2.7 raw=20.9 idle=false cmd yaw=37.8 pitch=1.5
+11-08 16:14:51.485 D/MotionStreamer( 7456): att yaw=154.2 pitch=2.5 raw=18.9 idle=false cmd yaw=36.9 pitch=1.4
+11-08 16:14:51.519 D/MotionStreamer( 7456): att yaw=153.2 pitch=2.4 raw=14.0 idle=false cmd yaw=35.9 pitch=1.2
+11-08 16:14:51.554 D/MotionStreamer( 7456): att yaw=152.3 pitch=2.2 raw=12.7 idle=false cmd yaw=35.0 pitch=1.1
+11-08 16:14:51.588 D/MotionStreamer( 7456): att yaw=151.5 pitch=2.1 raw=12.7 idle=false cmd yaw=34.1 pitch=0.9
+11-08 16:14:51.622 D/MotionStreamer( 7456): att yaw=151.0 pitch=2.1 raw=16.2 idle=false cmd yaw=33.4 pitch=0.9
+11-08 16:14:51.657 D/MotionStreamer( 7456): att yaw=150.4 pitch=1.9 raw=23.3 idle=false cmd yaw=32.8 pitch=0.7
+11-08 16:14:51.691 D/MotionStreamer( 7456): att yaw=149.0 pitch=1.6 raw=20.1 idle=false cmd yaw=31.8 pitch=0.5
+11-08 16:14:51.726 D/MotionStreamer( 7456): att yaw=148.1 pitch=1.3 raw=13.2 idle=false cmd yaw=30.8 pitch=0.3
+11-08 16:14:51.759 D/MotionStreamer( 7456): att yaw=147.7 pitch=1.2 raw=18.7 idle=false cmd yaw=30.1 pitch=0.1
+11-08 16:14:51.794 D/MotionStreamer( 7456): att yaw=146.5 pitch=1.1 raw=24.1 idle=false cmd yaw=29.2 pitch=-0.1
+11-08 16:14:51.828 D/MotionStreamer( 7456): att yaw=145.5 pitch=0.8 raw=7.0 idle=false cmd yaw=28.2 pitch=-0.3
+11-08 16:14:51.862 D/MotionStreamer( 7456): att yaw=144.9 pitch=0.7 raw=13.3 idle=false cmd yaw=27.4 pitch=-0.4
+11-08 16:14:51.897 D/MotionStreamer( 7456): att yaw=143.9 pitch=0.6 raw=17.4 idle=false cmd yaw=26.5 pitch=-0.6
+11-08 16:14:51.931 D/MotionStreamer( 7456): att yaw=143.4 pitch=0.5 raw=16.1 idle=false cmd yaw=25.8 pitch=-0.7
+11-08 16:14:51.965 D/MotionStreamer( 7456): att yaw=142.4 pitch=0.3 raw=15.2 idle=false cmd yaw=25.0 pitch=-0.8
+11-08 16:14:51.999 D/MotionStreamer( 7456): att yaw=141.4 pitch=0.2 raw=16.5 idle=false cmd yaw=24.1 pitch=-1.0
+11-08 16:14:52.032 D/MotionStreamer( 7456): att yaw=140.4 pitch=-0.0 raw=18.6 idle=false cmd yaw=23.1 pitch=-1.1
+11-08 16:14:52.066 D/MotionStreamer( 7456): att yaw=139.9 pitch=-0.1 raw=16.9 idle=false cmd yaw=22.4 pitch=-1.3
+11-08 16:14:52.101 D/MotionStreamer( 7456): att yaw=139.4 pitch=-0.2 raw=16.4 idle=false cmd yaw=21.8 pitch=-1.4
+11-08 16:14:52.134 D/MotionStreamer( 7456): att yaw=138.5 pitch=-0.5 raw=18.4 idle=false cmd yaw=21.0 pitch=-1.6
+11-08 16:14:52.168 D/MotionStreamer( 7456): att yaw=137.4 pitch=-0.7 raw=18.2 idle=false cmd yaw=20.0 pitch=-1.8
+11-08 16:14:52.202 D/MotionStreamer( 7456): att yaw=136.3 pitch=-0.8 raw=14.6 idle=false cmd yaw=19.0 pitch=-1.9
+11-08 16:14:52.237 D/MotionStreamer( 7456): att yaw=135.8 pitch=-0.9 raw=18.5 idle=false cmd yaw=18.3 pitch=-2.1
+11-08 16:14:52.270 D/MotionStreamer( 7456): att yaw=134.5 pitch=-1.0 raw=26.0 idle=false cmd yaw=17.2 pitch=-2.2
+11-08 16:14:52.304 D/MotionStreamer( 7456): att yaw=133.0 pitch=-1.2 raw=25.0 idle=false cmd yaw=16.0 pitch=-2.3
+11-08 16:14:52.338 D/MotionStreamer( 7456): att yaw=131.7 pitch=-1.5 raw=11.5 idle=false cmd yaw=14.7 pitch=-2.6
+11-08 16:14:52.373 D/MotionStreamer( 7456): att yaw=131.4 pitch=-1.6 raw=5.8 idle=false cmd yaw=13.9 pitch=-2.7
+11-08 16:14:52.406 D/MotionStreamer( 7456): att yaw=130.8 pitch=-1.6 raw=12.0 idle=false cmd yaw=13.2 pitch=-2.8
+11-08 16:14:52.441 D/MotionStreamer( 7456): att yaw=130.2 pitch=-1.6 raw=2.3 idle=false cmd yaw=12.6 pitch=-2.9
+11-08 16:14:52.477 D/MotionStreamer( 7456): att yaw=129.8 pitch=-1.6 raw=5.5 idle=false cmd yaw=12.0 pitch=-2.9
+11-08 16:14:52.510 D/MotionStreamer( 7456): att yaw=129.3 pitch=-1.5 raw=4.5 idle=false cmd yaw=11.5 pitch=-2.9
+11-08 16:14:52.545 D/MotionStreamer( 7456): att yaw=129.0 pitch=-1.5 raw=2.3 idle=false cmd yaw=11.3 pitch=-2.9
+11-08 16:14:52.578 D/MotionStreamer( 7456): att yaw=129.1 pitch=-1.4 raw=4.5 idle=false cmd yaw=11.2 pitch=-2.8
+11-08 16:14:52.613 D/MotionStreamer( 7456): att yaw=128.7 pitch=-1.4 raw=1.7 idle=false cmd yaw=11.0 pitch=-2.8
+11-08 16:14:52.648 D/MotionStreamer( 7456): att yaw=128.4 pitch=-1.4 raw=2.1 idle=false cmd yaw=10.7 pitch=-2.7
+11-08 16:14:52.682 D/MotionStreamer( 7456): att yaw=128.0 pitch=-1.4 raw=5.1 idle=false cmd yaw=10.3 pitch=-2.7
+11-08 16:14:52.716 D/MotionStreamer( 7456): att yaw=127.8 pitch=-1.4 raw=2.8 idle=false cmd yaw=10.1 pitch=-2.7
+11-08 16:14:52.750 D/MotionStreamer( 7456): att yaw=127.5 pitch=-1.3 raw=8.2 idle=false cmd yaw=9.8 pitch=-2.7
+11-08 16:14:52.786 D/MotionStreamer( 7456): att yaw=127.3 pitch=-1.3 raw=6.1 idle=false cmd yaw=9.6 pitch=-2.7
+11-08 16:14:52.818 D/MotionStreamer( 7456): att yaw=127.0 pitch=-1.2 raw=0.6 idle=false cmd yaw=9.3 pitch=-2.6
+11-08 16:14:52.852 D/MotionStreamer( 7456): att yaw=126.7 pitch=-1.0 raw=4.7 idle=false cmd yaw=9.0 pitch=-2.5
+11-08 16:14:52.887 D/MotionStreamer( 7456): att yaw=126.6 pitch=-1.1 raw=1.5 idle=false cmd yaw=8.8 pitch=-2.5
+11-08 16:14:52.920 D/MotionStreamer( 7456): att yaw=126.3 pitch=-1.2 raw=4.4 idle=false cmd yaw=8.6 pitch=-2.5
+11-08 16:14:52.954 D/MotionStreamer( 7456): att yaw=126.0 pitch=-1.0 raw=2.0 idle=false cmd yaw=8.3 pitch=-2.4
+11-08 16:14:52.989 D/MotionStreamer( 7456): att yaw=126.3 pitch=-1.0 raw=2.6 idle=false cmd yaw=8.3 pitch=-2.4
+11-08 16:14:53.023 D/MotionStreamer( 7456): att yaw=126.2 pitch=-1.0 raw=3.0 idle=false cmd yaw=8.2 pitch=-2.4
+11-08 16:14:53.058 D/MotionStreamer( 7456): att yaw=125.9 pitch=-1.1 raw=2.9 idle=false cmd yaw=8.1 pitch=-2.4
+11-08 16:14:53.093 D/MotionStreamer( 7456): att yaw=125.7 pitch=-0.9 raw=2.4 idle=false cmd yaw=7.9 pitch=-2.4
+11-08 16:14:53.127 D/MotionStreamer( 7456): att yaw=125.5 pitch=-0.9 raw=0.6 idle=false cmd yaw=7.7 pitch=-2.3
+11-08 16:14:53.161 D/MotionStreamer( 7456): att yaw=125.2 pitch=-1.0 raw=2.4 idle=false cmd yaw=7.5 pitch=-2.3
+11-08 16:14:53.196 D/MotionStreamer( 7456): att yaw=125.1 pitch=-1.0 raw=1.0 idle=false cmd yaw=7.4 pitch=-2.3
+11-08 16:14:53.232 D/MotionStreamer( 7456): att yaw=124.9 pitch=-0.9 raw=1.9 idle=false cmd yaw=7.1 pitch=-2.3
+11-08 16:14:53.265 D/MotionStreamer( 7456): att yaw=124.7 pitch=-0.9 raw=0.8 idle=false cmd yaw=7.0 pitch=-2.3
+11-08 16:14:53.299 D/MotionStreamer( 7456): att yaw=124.4 pitch=-0.9 raw=1.1 idle=false cmd yaw=6.7 pitch=-2.3
+11-08 16:14:53.333 D/MotionStreamer( 7456): att yaw=124.3 pitch=-0.9 raw=1.5 idle=false cmd yaw=6.5 pitch=-2.3
+11-08 16:14:53.368 D/MotionStreamer( 7456): att yaw=124.2 pitch=-0.9 raw=1.1 idle=false cmd yaw=6.4 pitch=-2.2
+11-08 16:14:53.401 D/MotionStreamer( 7456): att yaw=124.0 pitch=-0.9 raw=1.2 idle=false cmd yaw=6.3 pitch=-2.2
+11-08 16:14:53.436 D/MotionStreamer( 7456): att yaw=123.8 pitch=-0.9 raw=0.2 idle=false cmd yaw=6.1 pitch=-2.2
+11-08 16:14:53.469 D/MotionStreamer( 7456): att yaw=124.1 pitch=-0.8 raw=1.0 idle=true cmd yaw=6.0 pitch=-2.2
+11-08 16:14:53.672 D/MotionStreamer( 7456): att yaw=123.3 pitch=-0.8 raw=0.2 idle=true cmd yaw=6.0 pitch=-2.2
+11-08 16:14:53.872 D/MotionStreamer( 7456): frame lag 201ms
+11-08 16:14:53.877 D/MotionStreamer( 7456): att yaw=122.4 pitch=-0.8 raw=0.5 idle=true cmd yaw=6.0 pitch=-2.2
+11-08 16:14:54.077 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:54.280 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:54.283 D/MotionStreamer( 7456): att yaw=121.4 pitch=-0.7 raw=1.8 idle=true cmd yaw=6.0 pitch=-2.2
+11-08 16:14:54.484 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:54.487 D/MotionStreamer( 7456): att yaw=120.1 pitch=-0.8 raw=16.4 idle=false cmd yaw=2.6 pitch=-2.1
+11-08 16:14:54.518 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:54.520 D/MotionStreamer( 7456): att yaw=119.5 pitch=-0.9 raw=17.5 idle=false cmd yaw=1.9 pitch=-2.2
+11-08 16:14:54.554 D/MotionStreamer( 7456): att yaw=119.0 pitch=-0.9 raw=19.7 idle=false cmd yaw=1.3 pitch=-2.2
+11-08 16:14:54.588 D/MotionStreamer( 7456): att yaw=117.9 pitch=-1.0 raw=27.0 idle=false cmd yaw=0.5 pitch=-2.2
+11-08 16:14:54.622 D/MotionStreamer( 7456): att yaw=116.7 pitch=-1.0 raw=14.6 idle=false cmd yaw=-0.5 pitch=-2.3
+11-08 16:14:54.656 D/MotionStreamer( 7456): att yaw=116.1 pitch=-1.1 raw=14.2 idle=false cmd yaw=-1.3 pitch=-2.3
+11-08 16:14:54.691 D/MotionStreamer( 7456): att yaw=115.7 pitch=-1.1 raw=21.1 idle=false cmd yaw=-2.0 pitch=-2.4
+11-08 16:14:54.724 D/MotionStreamer( 7456): att yaw=114.5 pitch=-1.3 raw=20.8 idle=false cmd yaw=-2.8 pitch=-2.5
+11-08 16:14:54.759 D/MotionStreamer( 7456): att yaw=113.7 pitch=-1.4 raw=11.7 idle=false cmd yaw=-3.7 pitch=-2.6
+11-08 16:14:54.792 D/MotionStreamer( 7456): att yaw=113.1 pitch=-1.5 raw=19.8 idle=false cmd yaw=-4.4 pitch=-2.7
+11-08 16:14:54.829 D/MotionStreamer( 7456): att yaw=112.4 pitch=-1.6 raw=30.2 idle=false cmd yaw=-5.2 pitch=-2.8
+11-08 16:14:54.862 D/MotionStreamer( 7456): att yaw=111.6 pitch=-1.6 raw=30.3 idle=false cmd yaw=-5.9 pitch=-2.9
+11-08 16:14:54.895 D/MotionStreamer( 7456): att yaw=110.1 pitch=-1.6 raw=21.0 idle=false cmd yaw=-7.0 pitch=-2.9
+11-08 16:14:54.930 D/MotionStreamer( 7456): att yaw=109.1 pitch=-1.5 raw=23.8 idle=false cmd yaw=-8.1 pitch=-2.9
+11-08 16:14:54.964 D/MotionStreamer( 7456): att yaw=107.7 pitch=-1.4 raw=31.4 idle=false cmd yaw=-9.3 pitch=-2.8
+11-08 16:14:55.000 D/MotionStreamer( 7456): att yaw=106.2 pitch=-1.5 raw=21.4 idle=false cmd yaw=-10.7 pitch=-2.8
+11-08 16:14:55.034 D/MotionStreamer( 7456): att yaw=105.6 pitch=-1.6 raw=19.5 idle=false cmd yaw=-11.7 pitch=-2.9
+11-08 16:14:55.067 D/MotionStreamer( 7456): att yaw=104.7 pitch=-1.5 raw=19.3 idle=false cmd yaw=-12.6 pitch=-2.8
+11-08 16:14:55.101 D/MotionStreamer( 7456): att yaw=103.7 pitch=-1.5 raw=20.2 idle=false cmd yaw=-13.6 pitch=-2.8
+11-08 16:14:55.135 D/MotionStreamer( 7456): att yaw=102.7 pitch=-1.6 raw=20.0 idle=false cmd yaw=-14.6 pitch=-2.9
+11-08 16:14:55.170 D/MotionStreamer( 7456): att yaw=102.3 pitch=-1.6 raw=16.4 idle=false cmd yaw=-15.3 pitch=-2.9
+11-08 16:14:55.203 D/MotionStreamer( 7456): att yaw=101.5 pitch=-1.5 raw=13.9 idle=false cmd yaw=-16.0 pitch=-2.9
+11-08 16:14:55.238 D/MotionStreamer( 7456): att yaw=100.8 pitch=-1.5 raw=13.9 idle=false cmd yaw=-16.8 pitch=-2.8
+11-08 16:14:55.273 D/MotionStreamer( 7456): att yaw=100.5 pitch=-1.4 raw=11.6 idle=false cmd yaw=-17.3 pitch=-2.8
+11-08 16:14:55.306 D/MotionStreamer( 7456): att yaw=99.8 pitch=-1.3 raw=13.9 idle=false cmd yaw=-17.9 pitch=-2.7
+11-08 16:14:55.340 D/MotionStreamer( 7456): att yaw=99.4 pitch=-1.2 raw=16.1 idle=false cmd yaw=-18.3 pitch=-2.6
+11-08 16:14:55.374 D/MotionStreamer( 7456): att yaw=98.5 pitch=-1.2 raw=21.6 idle=false cmd yaw=-19.0 pitch=-2.6
+11-08 16:14:55.408 D/MotionStreamer( 7456): att yaw=97.5 pitch=-1.2 raw=18.0 idle=false cmd yaw=-19.9 pitch=-2.5
+11-08 16:14:55.443 D/MotionStreamer( 7456): att yaw=96.8 pitch=-1.3 raw=16.8 idle=false cmd yaw=-20.7 pitch=-2.6
+11-08 16:14:55.477 D/MotionStreamer( 7456): att yaw=96.0 pitch=-1.2 raw=23.9 idle=false cmd yaw=-21.5 pitch=-2.5
+11-08 16:14:55.510 D/MotionStreamer( 7456): att yaw=95.5 pitch=-1.2 raw=19.8 idle=false cmd yaw=-22.1 pitch=-2.5
+11-08 16:14:55.544 D/MotionStreamer( 7456): att yaw=94.5 pitch=-1.1 raw=19.4 idle=false cmd yaw=-23.0 pitch=-2.4
+11-08 16:14:55.578 D/MotionStreamer( 7456): att yaw=93.5 pitch=-1.0 raw=19.4 idle=false cmd yaw=-23.8 pitch=-2.4
+11-08 16:14:55.613 D/MotionStreamer( 7456): att yaw=92.5 pitch=-0.8 raw=23.8 idle=false cmd yaw=-24.8 pitch=-2.3
+11-08 16:14:55.647 D/MotionStreamer( 7456): att yaw=92.0 pitch=-0.7 raw=21.2 idle=false cmd yaw=-25.5 pitch=-2.2
+11-08 16:14:55.681 D/MotionStreamer( 7456): att yaw=91.0 pitch=-0.6 raw=16.3 idle=false cmd yaw=-26.4 pitch=-2.0
+11-08 16:14:55.715 D/MotionStreamer( 7456): att yaw=90.6 pitch=-0.4 raw=20.6 idle=false cmd yaw=-27.0 pitch=-1.9
+11-08 16:14:55.749 D/MotionStreamer( 7456): att yaw=89.5 pitch=-0.2 raw=19.6 idle=false cmd yaw=-27.9 pitch=-1.7
+11-08 16:14:55.784 D/MotionStreamer( 7456): att yaw=88.6 pitch=-0.0 raw=14.1 idle=false cmd yaw=-28.8 pitch=-1.5
+11-08 16:14:55.817 D/MotionStreamer( 7456): att yaw=88.3 pitch=0.1 raw=15.0 idle=false cmd yaw=-29.4 pitch=-1.4
+11-08 16:14:55.853 D/MotionStreamer( 7456): att yaw=87.6 pitch=0.3 raw=11.3 idle=false cmd yaw=-30.0 pitch=-1.2
+11-08 16:14:55.886 D/MotionStreamer( 7456): att yaw=87.1 pitch=0.4 raw=9.4 idle=false cmd yaw=-30.6 pitch=-1.1
+11-08 16:14:55.920 D/MotionStreamer( 7456): att yaw=86.6 pitch=0.5 raw=11.1 idle=false cmd yaw=-31.2 pitch=-0.9
+11-08 16:14:55.954 D/MotionStreamer( 7456): att yaw=86.0 pitch=0.6 raw=12.1 idle=false cmd yaw=-31.7 pitch=-0.8
+11-08 16:14:55.988 D/MotionStreamer( 7456): att yaw=85.7 pitch=0.7 raw=11.0 idle=false cmd yaw=-32.0 pitch=-0.7
+11-08 16:14:56.022 D/MotionStreamer( 7456): att yaw=85.2 pitch=0.7 raw=10.2 idle=false cmd yaw=-32.5 pitch=-0.7
+11-08 16:14:56.056 D/MotionStreamer( 7456): att yaw=84.7 pitch=0.9 raw=11.1 idle=false cmd yaw=-33.0 pitch=-0.5
+11-08 16:14:56.090 D/MotionStreamer( 7456): att yaw=84.1 pitch=1.0 raw=13.1 idle=false cmd yaw=-33.6 pitch=-0.4
+11-08 16:14:56.125 D/MotionStreamer( 7456): att yaw=83.8 pitch=1.1 raw=10.5 idle=false cmd yaw=-33.9 pitch=-0.4
+11-08 16:14:56.159 D/MotionStreamer( 7456): att yaw=83.6 pitch=1.3 raw=19.9 idle=false cmd yaw=-34.1 pitch=-0.3
+11-08 16:14:56.193 D/MotionStreamer( 7456): att yaw=82.8 pitch=1.2 raw=15.0 idle=false cmd yaw=-34.8 pitch=-0.2
+11-08 16:14:56.228 D/MotionStreamer( 7456): att yaw=82.2 pitch=1.4 raw=15.5 idle=false cmd yaw=-35.5 pitch=-0.0
+11-08 16:14:56.263 D/MotionStreamer( 7456): att yaw=81.5 pitch=1.6 raw=18.8 idle=false cmd yaw=-36.1 pitch=0.1
+11-08 16:14:56.297 D/MotionStreamer( 7456): att yaw=81.1 pitch=1.7 raw=17.6 idle=false cmd yaw=-36.6 pitch=0.3
+11-08 16:14:56.331 D/MotionStreamer( 7456): att yaw=80.6 pitch=2.0 raw=13.8 idle=false cmd yaw=-37.1 pitch=0.5
+11-08 16:14:56.365 D/MotionStreamer( 7456): att yaw=80.1 pitch=2.2 raw=14.9 idle=false cmd yaw=-37.6 pitch=0.7
+11-08 16:14:56.400 D/MotionStreamer( 7456): att yaw=79.5 pitch=2.4 raw=12.1 idle=false cmd yaw=-38.2 pitch=0.9
+11-08 16:14:56.434 D/MotionStreamer( 7456): att yaw=79.1 pitch=2.6 raw=9.7 idle=false cmd yaw=-38.7 pitch=1.1
+11-08 16:14:56.469 D/MotionStreamer( 7456): att yaw=78.9 pitch=2.7 raw=8.7 idle=false cmd yaw=-38.8 pitch=1.1
+11-08 16:14:56.504 D/MotionStreamer( 7456): att yaw=78.7 pitch=2.8 raw=4.6 idle=false cmd yaw=-39.0 pitch=1.2
+11-08 16:14:56.537 D/MotionStreamer( 7456): att yaw=78.5 pitch=2.9 raw=1.8 idle=false cmd yaw=-39.2 pitch=1.3
+11-08 16:14:56.572 D/MotionStreamer( 7456): att yaw=78.5 pitch=2.9 raw=6.3 idle=false cmd yaw=-39.3 pitch=1.4
+11-08 16:14:56.606 D/MotionStreamer( 7456): att yaw=78.5 pitch=3.0 raw=10.1 idle=false cmd yaw=-39.4 pitch=1.4
+11-08 16:14:56.642 D/MotionStreamer( 7456): att yaw=78.3 pitch=3.0 raw=10.8 idle=false cmd yaw=-39.5 pitch=1.5
+11-08 16:14:56.675 D/MotionStreamer( 7456): att yaw=77.9 pitch=3.1 raw=11.9 idle=false cmd yaw=-39.8 pitch=1.6
+11-08 16:14:56.709 D/MotionStreamer( 7456): att yaw=77.4 pitch=3.2 raw=12.6 idle=false cmd yaw=-40.4 pitch=1.7
+11-08 16:14:56.743 D/MotionStreamer( 7456): att yaw=76.9 pitch=3.4 raw=15.6 idle=false cmd yaw=-40.9 pitch=1.9
+11-08 16:14:56.779 D/MotionStreamer( 7456): att yaw=76.4 pitch=3.6 raw=12.9 idle=false cmd yaw=-41.4 pitch=2.1
+11-08 16:14:56.812 D/MotionStreamer( 7456): att yaw=76.1 pitch=3.7 raw=11.9 idle=false cmd yaw=-41.6 pitch=2.2
+11-08 16:14:56.846 D/MotionStreamer( 7456): att yaw=75.7 pitch=3.9 raw=6.6 idle=false cmd yaw=-42.0 pitch=2.3
+11-08 16:14:56.880 D/MotionStreamer( 7456): att yaw=75.6 pitch=4.0 raw=6.0 idle=false cmd yaw=-42.2 pitch=2.4
+11-08 16:14:56.914 D/MotionStreamer( 7456): att yaw=75.3 pitch=4.1 raw=6.4 idle=false cmd yaw=-42.4 pitch=2.6
+11-08 16:14:56.949 D/MotionStreamer( 7456): att yaw=75.1 pitch=4.2 raw=4.9 idle=false cmd yaw=-42.6 pitch=2.6
+11-08 16:14:56.983 D/MotionStreamer( 7456): att yaw=75.0 pitch=4.3 raw=7.3 idle=false cmd yaw=-42.8 pitch=2.7
+11-08 16:14:57.017 D/MotionStreamer( 7456): att yaw=74.7 pitch=4.4 raw=6.7 idle=false cmd yaw=-43.0 pitch=2.8
+11-08 16:14:57.050 D/MotionStreamer( 7456): att yaw=74.8 pitch=4.5 raw=4.2 idle=false cmd yaw=-43.1 pitch=2.9
+11-08 16:14:57.085 D/MotionStreamer( 7456): att yaw=74.6 pitch=4.5 raw=2.8 idle=false cmd yaw=-43.2 pitch=2.9
+11-08 16:14:57.119 D/MotionStreamer( 7456): att yaw=74.6 pitch=4.6 raw=3.3 idle=false cmd yaw=-43.3 pitch=3.0
+11-08 16:14:57.154 D/MotionStreamer( 7456): att yaw=74.5 pitch=4.6 raw=4.6 idle=false cmd yaw=-43.4 pitch=3.1
+11-08 16:14:57.188 D/MotionStreamer( 7456): att yaw=74.2 pitch=4.7 raw=5.1 idle=false cmd yaw=-43.5 pitch=3.1
+11-08 16:14:57.222 D/MotionStreamer( 7456): att yaw=74.1 pitch=4.7 raw=1.2 idle=false cmd yaw=-43.7 pitch=3.2
+11-08 16:14:57.256 D/MotionStreamer( 7456): att yaw=74.1 pitch=4.8 raw=3.5 idle=false cmd yaw=-43.8 pitch=3.2
+11-08 16:14:57.290 D/MotionStreamer( 7456): att yaw=74.0 pitch=4.8 raw=2.6 idle=false cmd yaw=-43.9 pitch=3.3
+11-08 16:14:57.325 D/MotionStreamer( 7456): att yaw=73.8 pitch=4.9 raw=3.4 idle=false cmd yaw=-44.0 pitch=3.3
+11-08 16:14:57.359 D/MotionStreamer( 7456): att yaw=73.7 pitch=4.9 raw=1.9 idle=false cmd yaw=-44.1 pitch=3.4
+11-08 16:14:57.392 D/MotionStreamer( 7456): att yaw=73.7 pitch=5.0 raw=0.8 idle=false cmd yaw=-44.2 pitch=3.5
+11-08 16:14:57.427 D/MotionStreamer( 7456): att yaw=73.7 pitch=5.0 raw=1.6 idle=false cmd yaw=-44.3 pitch=3.5
+11-08 16:14:57.460 D/MotionStreamer( 7456): att yaw=73.6 pitch=5.0 raw=1.3 idle=false cmd yaw=-44.3 pitch=3.5
+11-08 16:14:57.494 D/MotionStreamer( 7456): att yaw=73.6 pitch=5.1 raw=4.2 idle=false cmd yaw=-44.4 pitch=3.6
+11-08 16:14:57.528 D/MotionStreamer( 7456): att yaw=73.8 pitch=5.2 raw=2.5 idle=true cmd yaw=-44.4 pitch=3.6
+11-08 16:14:57.730 D/MotionStreamer( 7456): att yaw=73.5 pitch=5.4 raw=4.0 idle=true cmd yaw=-44.6 pitch=3.8
+11-08 16:14:57.930 D/MotionStreamer( 7456): frame lag 201ms
+11-08 16:14:57.932 D/MotionStreamer( 7456): att yaw=72.8 pitch=5.6 raw=0.7 idle=true cmd yaw=-44.6 pitch=3.8
+11-08 16:14:58.134 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:14:58.137 D/MotionStreamer( 7456): att yaw=73.2 pitch=5.6 raw=3.3 idle=true cmd yaw=-44.9 pitch=4.1
+11-08 16:14:58.338 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:14:58.341 D/MotionStreamer( 7456): att yaw=74.4 pitch=5.4 raw=4.2 idle=false cmd yaw=-44.4 pitch=4.1
+11-08 16:14:58.373 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:14:58.377 D/MotionStreamer( 7456): att yaw=74.4 pitch=5.4 raw=6.1 idle=false cmd yaw=-44.3 pitch=4.1
+11-08 16:14:58.409 D/MotionStreamer( 7456): att yaw=75.1 pitch=5.3 raw=11.8 idle=false cmd yaw=-43.7 pitch=4.0
+11-08 16:14:58.444 D/MotionStreamer( 7456): att yaw=75.3 pitch=5.2 raw=10.5 idle=false cmd yaw=-43.5 pitch=4.0
+11-08 16:14:58.478 D/MotionStreamer( 7456): att yaw=75.5 pitch=5.1 raw=9.1 idle=false cmd yaw=-43.4 pitch=3.9
+11-08 16:14:58.512 D/MotionStreamer( 7456): att yaw=75.6 pitch=5.1 raw=12.0 idle=false cmd yaw=-43.2 pitch=3.9
+11-08 16:14:58.545 D/MotionStreamer( 7456): att yaw=76.2 pitch=4.8 raw=14.4 idle=false cmd yaw=-42.6 pitch=3.7
+11-08 16:14:58.579 D/MotionStreamer( 7456): att yaw=76.8 pitch=4.6 raw=14.7 idle=false cmd yaw=-42.1 pitch=3.5
+11-08 16:14:58.613 D/MotionStreamer( 7456): att yaw=77.0 pitch=4.5 raw=13.7 idle=false cmd yaw=-41.8 pitch=3.4
+11-08 16:14:58.646 D/MotionStreamer( 7456): att yaw=77.6 pitch=4.3 raw=21.6 idle=false cmd yaw=-41.3 pitch=3.2
+11-08 16:14:58.681 D/MotionStreamer( 7456): att yaw=78.5 pitch=4.1 raw=19.2 idle=false cmd yaw=-40.5 pitch=3.0
+11-08 16:14:58.714 D/MotionStreamer( 7456): att yaw=79.1 pitch=3.8 raw=14.1 idle=false cmd yaw=-39.9 pitch=2.8
+11-08 16:14:58.750 D/MotionStreamer( 7456): att yaw=79.3 pitch=3.7 raw=13.0 idle=false cmd yaw=-39.6 pitch=2.6
+11-08 16:14:58.783 D/MotionStreamer( 7456): att yaw=79.8 pitch=3.6 raw=14.9 idle=false cmd yaw=-39.0 pitch=2.5
+11-08 16:14:58.818 D/MotionStreamer( 7456): att yaw=80.5 pitch=3.5 raw=17.0 idle=false cmd yaw=-38.4 pitch=2.3
+11-08 16:14:58.851 D/MotionStreamer( 7456): att yaw=81.3 pitch=3.3 raw=25.7 idle=false cmd yaw=-37.7 pitch=2.2
+11-08 16:14:58.886 D/MotionStreamer( 7456): att yaw=82.7 pitch=3.0 raw=23.5 idle=false cmd yaw=-36.6 pitch=1.9
+11-08 16:14:58.921 D/MotionStreamer( 7456): att yaw=83.2 pitch=2.9 raw=17.7 idle=false cmd yaw=-35.8 pitch=1.8
+11-08 16:14:58.954 D/MotionStreamer( 7456): att yaw=83.6 pitch=2.8 raw=12.8 idle=false cmd yaw=-35.3 pitch=1.7
+11-08 16:14:58.989 D/MotionStreamer( 7456): att yaw=84.4 pitch=2.6 raw=20.2 idle=false cmd yaw=-34.6 pitch=1.4
+11-08 16:14:59.022 D/MotionStreamer( 7456): att yaw=85.3 pitch=2.4 raw=19.8 idle=false cmd yaw=-33.8 pitch=1.2
+11-08 16:14:59.056 D/MotionStreamer( 7456): att yaw=85.3 pitch=2.4 raw=16.3 idle=false cmd yaw=-33.6 pitch=1.2
+11-08 16:14:59.090 D/MotionStreamer( 7456): att yaw=86.1 pitch=2.1 raw=15.2 idle=false cmd yaw=-32.9 pitch=1.0
+11-08 16:14:59.124 D/MotionStreamer( 7456): att yaw=86.4 pitch=1.9 raw=13.5 idle=false cmd yaw=-32.4 pitch=0.8
+11-08 16:14:59.158 D/MotionStreamer( 7456): att yaw=87.3 pitch=1.8 raw=21.3 idle=false cmd yaw=-31.7 pitch=0.6
+11-08 16:14:59.192 D/MotionStreamer( 7456): att yaw=88.2 pitch=1.5 raw=22.2 idle=false cmd yaw=-30.9 pitch=0.4
+11-08 16:14:59.226 D/MotionStreamer( 7456): att yaw=88.6 pitch=1.4 raw=22.7 idle=false cmd yaw=-30.3 pitch=0.2
+11-08 16:14:59.260 D/MotionStreamer( 7456): att yaw=89.4 pitch=1.2 raw=32.0 idle=false cmd yaw=-29.6 pitch=0.1
+11-08 16:14:59.294 D/MotionStreamer( 7456): att yaw=90.5 pitch=0.9 raw=32.4 idle=false cmd yaw=-28.7 pitch=-0.2
+11-08 16:14:59.329 D/MotionStreamer( 7456): att yaw=91.7 pitch=0.6 raw=34.3 idle=false cmd yaw=-27.7 pitch=-0.4
+11-08 16:14:59.362 D/MotionStreamer( 7456): att yaw=92.1 pitch=0.4 raw=39.6 idle=false cmd yaw=-26.9 pitch=-0.7
+11-08 16:14:59.396 D/MotionStreamer( 7456): att yaw=93.3 pitch=0.1 raw=36.6 idle=false cmd yaw=-26.0 pitch=-1.0
+11-08 16:14:59.431 D/MotionStreamer( 7456): att yaw=94.1 pitch=-0.2 raw=23.3 idle=false cmd yaw=-25.1 pitch=-1.2
+11-08 16:14:59.465 D/MotionStreamer( 7456): att yaw=94.4 pitch=-0.4 raw=18.4 idle=false cmd yaw=-24.5 pitch=-1.5
+11-08 16:14:59.499 D/MotionStreamer( 7456): att yaw=95.2 pitch=-0.6 raw=7.4 idle=false cmd yaw=-23.8 pitch=-1.7
+11-08 16:14:59.534 D/MotionStreamer( 7456): att yaw=95.3 pitch=-0.7 raw=6.8 idle=false cmd yaw=-23.5 pitch=-1.8
+11-08 16:14:59.568 D/MotionStreamer( 7456): att yaw=95.7 pitch=-0.7 raw=15.5 idle=false cmd yaw=-23.2 pitch=-1.9
+11-08 16:14:59.602 D/MotionStreamer( 7456): att yaw=96.5 pitch=-0.8 raw=19.8 idle=false cmd yaw=-22.5 pitch=-2.0
+11-08 16:14:59.636 D/MotionStreamer( 7456): att yaw=97.1 pitch=-0.9 raw=16.9 idle=false cmd yaw=-21.8 pitch=-2.1
+11-08 16:14:59.670 D/MotionStreamer( 7456): att yaw=97.8 pitch=-1.1 raw=13.8 idle=false cmd yaw=-21.1 pitch=-2.3
+11-08 16:14:59.705 D/MotionStreamer( 7456): att yaw=98.2 pitch=-1.1 raw=14.1 idle=false cmd yaw=-20.7 pitch=-2.3
+11-08 16:14:59.738 D/MotionStreamer( 7456): att yaw=98.7 pitch=-1.2 raw=18.5 idle=false cmd yaw=-20.1 pitch=-2.4
+11-08 16:14:59.774 D/MotionStreamer( 7456): att yaw=99.6 pitch=-1.3 raw=23.9 idle=false cmd yaw=-19.4 pitch=-2.5
+11-08 16:14:59.808 D/MotionStreamer( 7456): att yaw=100.5 pitch=-1.3 raw=25.6 idle=false cmd yaw=-18.6 pitch=-2.6
+11-08 16:14:59.843 D/MotionStreamer( 7456): att yaw=101.6 pitch=-1.4 raw=24.4 idle=false cmd yaw=-17.6 pitch=-2.6
+11-08 16:14:59.877 D/MotionStreamer( 7456): att yaw=102.2 pitch=-1.4 raw=23.9 idle=false cmd yaw=-16.9 pitch=-2.7
+11-08 16:14:59.911 D/MotionStreamer( 7456): att yaw=103.0 pitch=-1.5 raw=16.0 idle=false cmd yaw=-16.1 pitch=-2.8
+11-08 16:14:59.946 D/MotionStreamer( 7456): att yaw=103.7 pitch=-1.7 raw=22.6 idle=false cmd yaw=-15.3 pitch=-2.9
+11-08 16:14:59.979 D/MotionStreamer( 7456): att yaw=104.7 pitch=-1.6 raw=29.6 idle=false cmd yaw=-14.5 pitch=-2.9
+11-08 16:15:00.014 D/MotionStreamer( 7456): att yaw=105.8 pitch=-1.7 raw=23.4 idle=false cmd yaw=-13.5 pitch=-3.0
+11-08 16:15:00.048 D/MotionStreamer( 7456): att yaw=106.1 pitch=-1.8 raw=22.0 idle=false cmd yaw=-12.8 pitch=-3.0
+11-08 16:15:00.081 D/MotionStreamer( 7456): att yaw=107.2 pitch=-1.7 raw=29.0 idle=false cmd yaw=-12.0 pitch=-3.0
+11-08 16:15:00.117 D/MotionStreamer( 7456): att yaw=108.3 pitch=-1.8 raw=14.2 idle=false cmd yaw=-11.0 pitch=-3.1
+11-08 16:15:00.150 D/MotionStreamer( 7456): att yaw=108.7 pitch=-1.8 raw=13.7 idle=false cmd yaw=-10.3 pitch=-3.1
+11-08 16:15:00.186 D/MotionStreamer( 7456): att yaw=109.0 pitch=-1.8 raw=19.4 idle=false cmd yaw=-9.9 pitch=-3.1
+11-08 16:15:00.219 D/MotionStreamer( 7456): att yaw=110.2 pitch=-1.8 raw=14.9 idle=false cmd yaw=-9.0 pitch=-3.1
+11-08 16:15:00.253 D/MotionStreamer( 7456): att yaw=110.8 pitch=-1.8 raw=11.0 idle=false cmd yaw=-8.3 pitch=-3.1
+11-08 16:15:00.289 D/MotionStreamer( 7456): att yaw=111.4 pitch=-1.8 raw=19.9 idle=false cmd yaw=-7.6 pitch=-3.1
+11-08 16:15:00.323 D/MotionStreamer( 7456): att yaw=112.3 pitch=-1.8 raw=22.7 idle=false cmd yaw=-6.8 pitch=-3.1
+11-08 16:15:00.357 D/MotionStreamer( 7456): att yaw=112.8 pitch=-1.7 raw=18.7 idle=false cmd yaw=-6.1 pitch=-3.1
+11-08 16:15:00.391 D/MotionStreamer( 7456): att yaw=113.6 pitch=-1.8 raw=11.4 idle=false cmd yaw=-5.4 pitch=-3.1
+11-08 16:15:00.425 D/MotionStreamer( 7456): att yaw=114.1 pitch=-1.7 raw=12.9 idle=false cmd yaw=-4.8 pitch=-3.0
+11-08 16:15:00.459 D/MotionStreamer( 7456): att yaw=114.7 pitch=-1.7 raw=12.5 idle=false cmd yaw=-4.2 pitch=-3.1
+11-08 16:15:00.493 D/MotionStreamer( 7456): att yaw=115.0 pitch=-1.7 raw=11.8 idle=false cmd yaw=-3.8 pitch=-3.0
+11-08 16:15:00.526 D/MotionStreamer( 7456): att yaw=115.4 pitch=-1.7 raw=4.9 idle=false cmd yaw=-3.4 pitch=-3.0
+11-08 16:15:00.560 D/MotionStreamer( 7456): att yaw=115.6 pitch=-1.7 raw=8.0 idle=false cmd yaw=-3.2 pitch=-3.1
+11-08 16:15:00.593 D/MotionStreamer( 7456): att yaw=115.9 pitch=-1.7 raw=9.4 idle=false cmd yaw=-2.9 pitch=-3.0
+11-08 16:15:00.628 D/MotionStreamer( 7456): att yaw=116.4 pitch=-1.6 raw=17.0 idle=false cmd yaw=-2.4 pitch=-3.0
+11-08 16:15:00.662 D/MotionStreamer( 7456): att yaw=116.7 pitch=-1.6 raw=12.4 idle=false cmd yaw=-2.2 pitch=-3.0
+11-08 16:15:00.696 D/MotionStreamer( 7456): att yaw=117.5 pitch=-1.5 raw=7.0 idle=false cmd yaw=-1.5 pitch=-2.9
+11-08 16:15:00.730 D/MotionStreamer( 7456): att yaw=117.7 pitch=-1.5 raw=11.1 idle=false cmd yaw=-1.2 pitch=-2.9
+11-08 16:15:00.763 D/MotionStreamer( 7456): att yaw=117.9 pitch=-1.4 raw=8.0 idle=false cmd yaw=-1.0 pitch=-2.8
+11-08 16:15:00.799 D/MotionStreamer( 7456): att yaw=118.0 pitch=-1.3 raw=6.3 idle=false cmd yaw=-0.8 pitch=-2.8
+11-08 16:15:00.832 D/MotionStreamer( 7456): att yaw=118.3 pitch=-1.2 raw=6.5 idle=false cmd yaw=-0.6 pitch=-2.7
+11-08 16:15:00.866 D/MotionStreamer( 7456): att yaw=118.4 pitch=-1.2 raw=4.3 idle=false cmd yaw=-0.4 pitch=-2.7
+11-08 16:15:00.901 D/MotionStreamer( 7456): att yaw=118.5 pitch=-1.1 raw=6.4 idle=false cmd yaw=-0.3 pitch=-2.6
+11-08 16:15:00.934 D/MotionStreamer( 7456): att yaw=118.5 pitch=-1.0 raw=10.2 idle=false cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:00.968 D/MotionStreamer( 7456): att yaw=118.3 pitch=-0.9 raw=3.3 idle=false cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:01.001 D/MotionStreamer( 7456): att yaw=118.2 pitch=-0.9 raw=1.8 idle=true cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:01.404 D/MotionStreamer( 7456): frame lag 201ms
+11-08 16:15:01.608 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:01.611 D/MotionStreamer( 7456): att yaw=118.7 pitch=-1.2 raw=1.4 idle=true cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:01.813 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:02.017 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:02.221 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:02.224 D/MotionStreamer( 7456): att yaw=119.1 pitch=-1.3 raw=0.2 idle=true cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:02.425 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:02.628 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:02.832 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:03.036 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:03.240 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:03.444 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:03.447 D/MotionStreamer( 7456): att yaw=119.6 pitch=-1.4 raw=0.1 idle=true cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:03.646 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:03.849 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:04.056 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:04.261 D/MotionStreamer( 7456): frame lag 208ms
+11-08 16:15:04.465 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:04.669 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:04.873 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:05.076 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:05.279 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:05.482 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:05.685 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:05.891 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:06.096 D/MotionStreamer( 7456): frame lag 205ms
+11-08 16:15:06.299 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:06.503 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:06.707 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:06.914 D/MotionStreamer( 7456): frame lag 206ms
+11-08 16:15:07.118 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:07.322 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:07.526 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:07.731 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:07.935 D/MotionStreamer( 7456): frame lag 205ms
+11-08 16:15:08.139 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:08.343 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:08.346 D/MotionStreamer( 7456): att yaw=120.0 pitch=-1.3 raw=0.1 idle=true cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:08.547 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:08.750 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:08.754 D/MotionStreamer( 7456): att yaw=119.7 pitch=-1.3 raw=0.1 idle=true cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:08.954 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:09.158 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:09.361 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:09.565 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:09.768 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:09.972 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:10.176 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:10.379 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:10.582 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:10.585 D/MotionStreamer( 7456): att yaw=119.2 pitch=-1.2 raw=0.1 idle=true cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:10.785 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:10.989 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:11.193 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:11.396 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:11.600 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:11.804 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:12.008 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:12.212 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:12.416 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:12.620 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:12.824 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:13.028 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:13.232 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:13.437 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:13.441 D/MotionStreamer( 7456): att yaw=119.6 pitch=-1.3 raw=0.1 idle=true cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:13.641 D/MotionStreamer( 7456): frame lag 205ms
+11-08 16:15:13.845 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:14.050 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:14.254 D/MotionStreamer( 7456): frame lag 205ms
+11-08 16:15:14.458 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:14.663 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:14.867 D/MotionStreamer( 7456): frame lag 205ms
+11-08 16:15:15.070 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:15.274 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:15.478 D/MotionStreamer( 7456): frame lag 205ms
+11-08 16:15:15.681 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:15.884 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:16.088 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:16.295 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:16.499 D/MotionStreamer( 7456): frame lag 206ms
+11-08 16:15:16.702 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:16.908 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:17.112 D/MotionStreamer( 7456): frame lag 206ms
+11-08 16:15:17.315 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:17.519 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:17.721 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:17.924 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:17.927 D/MotionStreamer( 7456): att yaw=119.9 pitch=-1.3 raw=0.1 idle=true cmd yaw=-0.2 pitch=-2.5
+11-08 16:15:18.128 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:18.333 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:18.537 D/MotionStreamer( 7456): frame lag 204ms
+11-08 16:15:18.739 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:18.942 D/MotionStreamer( 7456): frame lag 202ms
+11-08 16:15:19.146 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:19.350 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:19.553 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:19.757 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:19.960 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:20.164 D/MotionStreamer( 7456): frame lag 203ms
+11-08 16:15:20.370 D/MotionStreamer( 7456): frame lag 203ms

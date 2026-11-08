@@ -1,0 +1,50 @@
+# android-kotlin-standard detekt 配置模板（拷贝自 templates/detekt.yml）
+# buildUponDefaultConfig = true → 官方默认规则全开，这里只写"相对默认值的增减"。
+
+build:
+  maxIssues: 0                      # 门禁：任何 issue 即失败
+
+formatting:                         # 来自 detekt-formatting（ktlint 规则）
+  autoCorrect: true
+  ArgumentListWrapping:
+    active: false                   # 纯样式；本工程不强制一参一行
+  Wrapping:
+    active: false                   # 纯样式；与 ArgumentListWrapping 同理
+  MaxLineLength:
+    active: true
+    maxLineLength: 120
+
+exceptions:
+  TooGenericExceptionCaught:        # 禁 catch (e: Exception) 泛捕获
+    active: true
+  SwallowedException:               # 禁静默吞异常
+    active: true
+    ignoredExceptionTypes:          # "捕获即降级默认值"的场景（注释在各 catch 点）
+      - UnsupportedOperationException
+      - TimeoutCancellationException
+      - MalformedProtoException
+      - BleException
+
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    thresholdInFiles: 15            # 协议/会话类函数密度天然高，阈值放宽并留评审
+    thresholdInClasses: 25
+    thresholdInInterfaces: 15
+    thresholdInObjects: 20
+  CyclomaticComplexMethod:
+    threshold: 20                   # 协议解析状态机允许更高分支数
+  ComplexCondition:
+    threshold: 5
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    ignoreAnnotated: ['Preview', 'Composable'] # Compose 的 dp/sp 字面量放行
+    ignorePropertyDeclaration: true # 协议命令码/常量声明处字面量放行
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']

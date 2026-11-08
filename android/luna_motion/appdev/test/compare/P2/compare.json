@@ -1,0 +1,244 @@
+{
+ "device": "test\\shots\\device_P2_final.png",
+ "design": "test\\shots\\P2_design.png",
+ "device_size": [
+  1080,
+  2400
+ ],
+ "design_size": [
+  1080,
+  2400
+ ],
+ "bars": {
+  "device_status_px": 72,
+  "device_nav_px": 144,
+  "design_status_px": 72,
+  "design_nav_px": 72,
+  "source": "wm density 兜底（24dp/48dp @ 3.00x）"
+ },
+ "compare_area": {
+  "width": 1080,
+  "height": 2256
+ },
+ "ssim_global": 0.8331,
+ "threshold": 0.85,
+ "cell_threshold": 0.6,
+ "grid": "12x6",
+ "low_cells": [
+  {
+   "cell": "r4c2",
+   "ssim": 0.5665,
+   "bbox_design_px": [
+    360,
+    752,
+    540,
+    940
+   ],
+   "bbox_dp": [
+    120,
+    251,
+    180,
+    313
+   ]
+  },
+  {
+   "cell": "r5c2",
+   "ssim": 0.5643,
+   "bbox_design_px": [
+    360,
+    940,
+    540,
+    1128
+   ],
+   "bbox_dp": [
+    120,
+    313,
+    180,
+    376
+   ]
+  },
+  {
+   "cell": "r6c2",
+   "ssim": 0.5988,
+   "bbox_design_px": [
+    360,
+    1128,
+    540,
+    1316
+   ],
+   "bbox_dp": [
+    120,
+    376,
+    180,
+    439
+   ]
+  },
+  {
+   "cell": "r6c3",
+   "ssim": 0.5679,
+   "bbox_design_px": [
+    540,
+    1128,
+    720,
+    1316
+   ],
+   "bbox_dp": [
+    180,
+    376,
+    240,
+    439
+   ]
+  },
+  {
+   "cell": "r7c4",
+   "ssim": 0.569,
+   "bbox_design_px": [
+    720,
+    1316,
+    900,
+    1504
+   ],
+   "bbox_dp": [
+    240,
+    439,
+    300,
+    501
+   ]
+  },
+  {
+   "cell": "r8c1",
+   "ssim": 0.5146,
+   "bbox_design_px": [
+    180,
+    1504,
+    360,
+    1692
+   ],
+   "bbox_dp": [
+    60,
+    501,
+    120,
+    564
+   ]
+  },
+  {
+   "cell": "r8c2",
+   "ssim": 0.5439,
+   "bbox_design_px": [
+    360,
+    1504,
+    540,
+    1692
+   ],
+   "bbox_dp": [
+    120,
+    501,
+    180,
+    564
+   ]
+  },
+  {
+   "cell": "r8c3",
+   "ssim": 0.5668,
+   "bbox_design_px": [
+    540,
+    1504,
+    720,
+    1692
+   ],
+   "bbox_dp": [
+    180,
+    501,
+    240,
+    564
+   ]
+  },
+  {
+   "cell": "r8c4",
+   "ssim": 0.523,
+   "bbox_design_px": [
+    720,
+    1504,
+    900,
+    1692
+   ],
+   "bbox_dp": [
+    240,
+    501,
+    300,
+    564
+   ]
+  },
+  {
+   "cell": "r9c1",
+   "ssim": 0.2978,
+   "bbox_design_px": [
+    180,
+    1692,
+    360,
+    1880
+   ],
+   "bbox_dp": [
+    60,
+    564,
+    120,
+    627
+   ]
+  },
+  {
+   "cell": "r9c2",
+   "ssim": 0.3432,
+   "bbox_design_px": [
+    360,
+    1692,
+    540,
+    1880
+   ],
+   "bbox_dp": [
+    120,
+    564,
+    180,
+    627
+   ]
+  },
+  {
+   "cell": "r9c3",
+   "ssim": 0.3974,
+   "bbox_design_px": [
+    540,
+    1692,
+    720,
+    1880
+   ],
+   "bbox_dp": [
+    180,
+    564,
+    240,
+    627
+   ]
+  },
+  {
+   "cell": "r9c4",
+   "ssim": 0.3113,
+   "bbox_design_px": [
+    720,
+    1692,
+    900,
+    1880
+   ],
+   "bbox_dp": [
+    240,
+    564,
+    300,
+    627
+   ]
+  }
+ ],
+ "verdict": "review",
+ "note": "verdict 是像素级线索；最终判定须由模型按 UI-SPEC 元素清单做语义核对",
+ "outputs": {
+  "heatmap": "test\\compare\\P2\\diff_heatmap.png",
+  "side_by_side": "test\\compare\\P2\\side_by_side.png",
+  "json": "test\\compare\\P2\\compare.json"
+ }
+}

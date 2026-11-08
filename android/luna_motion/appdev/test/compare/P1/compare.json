@@ -1,0 +1,132 @@
+{
+ "device": "test\\shots\\device_P1_final.png",
+ "design": "test\\shots\\P1_design.png",
+ "device_size": [
+  1080,
+  2400
+ ],
+ "design_size": [
+  1080,
+  2400
+ ],
+ "bars": {
+  "device_status_px": 72,
+  "device_nav_px": 144,
+  "design_status_px": 72,
+  "design_nav_px": 72,
+  "source": "wm density 兜底（24dp/48dp @ 3.00x）"
+ },
+ "compare_area": {
+  "width": 1080,
+  "height": 2256
+ },
+ "ssim_global": 0.8704,
+ "threshold": 0.85,
+ "cell_threshold": 0.6,
+ "grid": "12x6",
+ "low_cells": [
+  {
+   "cell": "r1c1",
+   "ssim": 0.3632,
+   "bbox_design_px": [
+    180,
+    188,
+    360,
+    376
+   ],
+   "bbox_dp": [
+    60,
+    63,
+    120,
+    125
+   ]
+  },
+  {
+   "cell": "r1c2",
+   "ssim": 0.4392,
+   "bbox_design_px": [
+    360,
+    188,
+    540,
+    376
+   ],
+   "bbox_dp": [
+    120,
+    63,
+    180,
+    125
+   ]
+  },
+  {
+   "cell": "r4c1",
+   "ssim": 0.5826,
+   "bbox_design_px": [
+    180,
+    752,
+    360,
+    940
+   ],
+   "bbox_dp": [
+    60,
+    251,
+    120,
+    313
+   ]
+  },
+  {
+   "cell": "r5c1",
+   "ssim": 0.5649,
+   "bbox_design_px": [
+    180,
+    940,
+    360,
+    1128
+   ],
+   "bbox_dp": [
+    60,
+    313,
+    120,
+    376
+   ]
+  },
+  {
+   "cell": "r5c2",
+   "ssim": 0.5881,
+   "bbox_design_px": [
+    360,
+    940,
+    540,
+    1128
+   ],
+   "bbox_dp": [
+    120,
+    313,
+    180,
+    376
+   ]
+  },
+  {
+   "cell": "r5c3",
+   "ssim": 0.5602,
+   "bbox_design_px": [
+    540,
+    940,
+    720,
+    1128
+   ],
+   "bbox_dp": [
+    180,
+    313,
+    240,
+    376
+   ]
+  }
+ ],
+ "verdict": "review",
+ "note": "verdict 是像素级线索；最终判定须由模型按 UI-SPEC 元素清单做语义核对",
+ "outputs": {
+  "heatmap": "test\\compare\\P1\\diff_heatmap.png",
+  "side_by_side": "test\\compare\\P1\\side_by_side.png",
+  "json": "test\\compare\\P1\\compare.json"
+ }
+}

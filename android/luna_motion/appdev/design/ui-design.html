@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<!-- ui-design.html — Luna 体感 可交互设计稿（android-app-builder Stage 2）
+     P1 连接页（BLE 引导分步） / P2 体感控制页（角度显示 + 四按钮）。
+     深色相机风 tokens：#0E141B 底 / #22D3EE 主色 / #FF6B3D 点缀。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI 设计稿 — Luna 体感</title>
+<style>
+  :root {
+    /* ===== 设计 tokens：与下方 ui-spec.tokens 保持一致 ===== */
+    --c-primary: #22D3EE;
+    --c-on-primary: #06222B;
+    --c-surface: #1A222C;
+    --c-background: #0E141B;
+    --c-text: #F2F6FA;
+    --c-text-2: #8A97A6;
+    --c-divider: #263140;
+    --c-error: #FF4D4F;
+    --c-accent: #FF6B3D;
+    --c-rec: #FF4D4F;
+    --t-title-l: 600 22px/1.3 "Segoe UI", "Microsoft YaHei", sans-serif;
+    --t-title-m: 600 16px/1.35 "Segoe UI", "Microsoft YaHei", sans-serif;
+    --t-body: 400 14px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif;
+    --t-caption: 400 12px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif;
+    --s-page: 16px;
+    --s-gap: 8px;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #2B2F36; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+
+  /* ===== PC 外壳（bare 模式隐藏） ===== */
+  #toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    padding: 10px 16px; background: #1D2127; color: #D7DAE0; font-size: 13px; }
+  #toolbar b { color: #fff; }
+  #toolbar button, #toolbar select { background: #3A404B; color: #D7DAE0;
+    border: 1px solid #4A5160; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  #toolbar button.on { background: var(--c-primary); border-color: var(--c-primary); color: #06222B; }
+  #spec-check { margin-left: auto; color: #9AA3AF; }
+  #stage { display: flex; justify-content: center; padding: 24px 0 40px; }
+  #frame { background: #000; border-radius: 28px; padding: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+  #caption { text-align: center; color: #9AA3AF; font-size: 12px; padding: 10px 0 0; }
+
+  /* ===== 手机屏幕：360x800，状态栏/手势条/内容 ===== */
+  #screen { width: 360px; height: 800px; background: var(--c-background);
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+    border-radius: 20px; }
+  #statusbar { height: 24px; flex: none; background: transparent; color: var(--c-text);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 12px; font: 600 11px/1 "Segoe UI", sans-serif; position: relative; z-index: 5; }
+  #statusbar .icons { display: flex; gap: 4px; align-items: center; }
+  #cutout { position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 10px; border-radius: 50%; background: #10131A; z-index: 6; }
+  #navbar { height: 24px; flex: none; display: flex; justify-content: center; align-items: center; }
+  #navbar::before { content: ""; width: 108px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); }
+
+  /* ===== 安全区叠加（工具栏开关） ===== */
+  body.show-safe #statusbar, body.show-safe #navbar { background: repeating-linear-gradient(
+    45deg, rgba(255,0,90,.18) 0 8px, rgba(255,0,90,.08) 8px 16px); }
+  body.show-safe #cutout::after { content: ""; position: absolute; inset: -6px;
+    border: 1px dashed rgba(255,0,90,.8); border-radius: 50%; }
+
+  /* ===== 页面 ===== */
+  /* #content 占据状态栏与手势条之间的内容区，.page 的 inset:0 以它为定位父级，
+     保证页面内容不侵入系统栏 */
+  #content { flex: 1; min-height: 0; position: relative; }
+  .page { position: absolute; inset: 0; display: none; flex-direction: column;
+    background: var(--c-background); }
+  .page.active { display: flex; }
+  .appbar { flex: none; display: flex; align-items: center; gap: 12px;
+    padding: 10px var(--s-page); background: var(--c-surface); }
+  .appbar h1 { font: var(--t-title-m); color: var(--c-text); }
+  .body-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-page);
+    display: flex; flex-direction: column; gap: var(--s-gap); }
+  .hint { font: var(--t-caption); color: var(--c-text-2); text-align: center; padding: 16px 0; }
+
+  /* ===== 组件 ===== */
+  .card { background: var(--c-surface); border-radius: 16px; padding: 16px; }
+  .device-name { font: var(--t-title-m); color: var(--c-text); }
+  .device-sub { font: var(--t-caption); color: var(--c-text-2); margin-top: 4px; }
+
+  .step-item { display: flex; align-items: center; gap: 12px; padding: 9px 2px; }
+  .dotwrap { position: relative; width: 14px; height: 14px; flex: none; }
+  .dot { position: absolute; inset: 0; border-radius: 50%; }
+  .dot-pending { background: none; border: 2px solid #3A4756; }
+  .dot-active { background: var(--c-accent); box-shadow: 0 0 0 4px rgba(255,107,61,.18); }
+  .dot-done { background: var(--c-primary); }
+  .step-name { font: var(--t-body); color: var(--c-text); }
+  .step-item.done .step-name { color: var(--c-text-2); }
+
+  .btn { border: none; border-radius: var(--radius); padding: 10px 18px;
+    font: var(--t-title-m); background: var(--c-primary); color: var(--c-on-primary);
+    cursor: pointer; white-space: nowrap; }
+  .btn:active { filter: brightness(.85); }
+  .btn.disabled { opacity: .5; }
+  .btn.block { width: 100%; padding: 14px 18px; }
+  .btn.secondary { background: var(--c-surface); color: var(--c-text);
+    border: 1px solid var(--c-divider); }
+  .btn-record { background: var(--c-rec); color: #fff; }
+  .btn-record.recording { background: #7A1F22; color: #FFD9D9; }
+
+  /* P2 顶部状态条 */
+  .p2-top { flex: none; display: flex; align-items: center; gap: 8px;
+    padding: 10px var(--s-page) 6px; }
+  .link-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c-primary); flex: none; }
+  .link-text { font: var(--t-caption); color: var(--c-text-2); }
+  .rec-pill { margin-left: auto; display: flex; align-items: center; gap: 5px;
+    background: rgba(255,77,79,.16); color: #FF7B7D; border-radius: 999px;
+    padding: 3px 10px; font: 600 12px/1.4 "Consolas", "Segoe UI", sans-serif; }
+  .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c-rec); }
+
+  /* 角度显示卡 */
+  .angle-card { background: var(--c-surface); border-radius: 16px; padding: 22px 16px 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .angle-label { font: var(--t-caption); color: var(--c-text-2); letter-spacing: 1px; }
+  .angle-num { font: 600 46px/1.15 "Consolas", "JetBrains Mono", monospace; color: var(--c-primary); }
+  .angle-num.pitch { color: var(--c-accent); }
+  .angle-sep { width: 56px; height: 1px; background: var(--c-divider); margin: 10px 0; }
+  .calib-hint { font: var(--t-caption); color: var(--c-text-2); margin-top: 10px; }
+
+  /* 按钮区 */
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 4px 0; }
+  .btn-grid .btn { height: 62px; font: var(--t-title-m); border-radius: 16px; }
+
+  .gesture-hint { font: var(--t-caption); color: var(--c-text-2); text-align: center;
+    padding: 10px 0 6px; }
+
+  .offline { position: absolute; inset: 0; background: rgba(6,10,14,.82); z-index: 15;
+    display: flex; align-items: center; justify-content: center;
+    font: var(--t-title-m); color: var(--c-text); }
+
+  /* 规格核对高亮 */
+  body.check-spec [data-el] { outline: 1px dashed rgba(0,150,0,.55); outline-offset: 1px; }
+
+  /* ===== bare 模式：只留 360x800 屏幕 ===== */
+  body.bare #toolbar, body.bare #caption { display: none; }
+  body.bare { background: #fff; }
+  /* Edge headless 最小窗口宽 > 360，居中会把屏幕右移裁边：bare 固定左上 */
+  body.bare #stage { padding: 0; justify-content: flex-start; }
+  body.bare #frame { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+  body.bare #screen { border-radius: 0; }
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <b id="tb-title">UI 设计稿 — Luna 体感</b>
+  <button id="btn-safe">安全区</button>
+  <button id="btn-spec">规格核对</button>
+  <label>缩放 <select id="zoom"><option>1</option><option>1.25</option><option>1.5</option></select></label>
+  <span id="spec-check"></span>
+</div>
+
+<div id="stage"><div id="frame">
+  <div id="screen">
+    <div id="cutout"></div>
+    <div id="statusbar"><span id="sb-time">9:41</span>
+      <span class="icons"><span>📶</span><span>🔋</span></span></div>
+    <div id="content">
+
+      <!-- ===== P1 连接页 ===== -->
+      <section class="page" data-page="P1" data-el="page_P1">
+        <div class="appbar"><h1 data-el="conn_title">Luna 体感</h1></div>
+        <div class="body-scroll">
+          <div class="card" data-el="device_card">
+            <div class="device-name" data-el="device_name">Insta360 Luna Ultra</div>
+            <div class="device-sub" data-el="device_sub">BLE 引导配网 · Wi-Fi TCP 控制</div>
+          </div>
+          <div class="card" data-el="steps_card">
+            <div class="step-item" data-el="step_1">
+              <span class="dotwrap" data-view="s1_state">
+                <span class="dot dot-pending" data-when="pending"></span>
+                <span class="dot dot-active" data-when="active"></span>
+                <span class="dot dot-done" data-when="done"></span></span>
+              <span class="step-name">扫描相机 BLE</span></div>
+            <div class="step-item" data-el="step_2">
+              <span class="dotwrap" data-view="s2_state">
+                <span class="dot dot-pending" data-when="pending"></span>
+                <span class="dot dot-active" data-when="active"></span>
+                <span class="dot dot-done" data-when="done"></span></span>
+              <span class="step-name">BLE 密钥交换</span></div>
+            <div class="step-item" data-el="step_3">
+              <span class="dotwrap" data-view="s3_state">
+                <span class="dot dot-pending" data-when="pending"></span>
+                <span class="dot dot-active" data-when="active"></span>
+                <span class="dot dot-done" data-when="done"></span></span>
+              <span class="step-name">相机屏幕确认授权</span></div>
+            <div class="step-item" data-el="step_4">
+              <span class="dotwrap" data-view="s4_state">
+                <span class="dot dot-pending" data-when="pending"></span>
+                <span class="dot dot-active" data-when="active"></span>
+                <span class="dot dot-done" data-when="done"></span></span>
+              <span class="step-name">读取 Wi-Fi 凭据</span></div>
+            <div class="step-item" data-el="step_5">
+              <span class="dotwrap" data-view="s5_state">
+                <span class="dot dot-pending" data-when="pending"></span>
+                <span class="dot dot-active" data-when="active"></span>
+                <span class="dot dot-done" data-when="done"></span></span>
+              <span class="step-name">接入相机网络 · 建立控制会话</span></div>
+          </div>
+          <button class="btn block" data-el="btn_connect" data-bind="conn_label"
+            data-attr="enabled:!connecting">开始连接</button>
+          <div class="hint" data-el="conn_error" data-when="error" data-bind="err_text"></div>
+          <div class="hint" data-el="conn_hint">首次使用需在相机屏幕上确认授权 · 连接成功后自动进入控制页</div>
+        </div>
+      </section>
+
+      <!-- ===== P2 体感控制页 ===== -->
+      <section class="page" data-page="P2" data-el="page_P2">
+        <div class="p2-top">
+          <span class="link-dot" data-el="link_dot"></span>
+          <span class="link-text" data-el="link_text" data-bind="link_text">已连接 · Luna Ultra</span>
+          <span class="link-text" data-el="fw_text" data-bind="fw_text">fw v1.1.22</span>
+          <span class="rec-pill" data-el="rec_pill" data-show="recording">
+            <span class="rec-dot"></span>REC <span data-el="rec_time" data-bind="rec_time">00:00</span></span>
+        </div>
+        <div class="body-scroll" style="justify-content: center;">
+          <div class="angle-card" data-el="angle_card">
+            <div class="angle-label" data-el="label_yaw">云台方位角 YAW</div>
+            <div class="angle-num" data-el="angle_yaw" data-bind="yaw|fixed:1|unit:°">-32.5°</div>
+            <div class="angle-sep"></div>
+            <div class="angle-label" data-el="label_pitch">云台俯仰角 PITCH</div>
+            <div class="angle-num pitch" data-el="angle_pitch" data-bind="pitch|fixed:1|unit:°">10.2°</div>
+            <div class="calib-hint" data-el="calib_hint" data-bind="calib_hint">已标定 · 手机指哪云台打哪</div>
+          </div>
+          <div class="btn-grid">
+            <button class="btn secondary" data-el="btn_recenter">回正</button>
+            <button class="btn secondary" data-el="btn_recalib">重校准</button>
+            <button class="btn" style="background: var(--c-accent); color: #2B1206;" data-el="btn_photo">拍照</button>
+            <button class="btn btn-record" data-el="btn_record" data-bind="record_label">● 录像</button>
+          </div>
+          <div class="gesture-hint" data-el="gesture_hint">倾斜手机 → 云台实时指向 · SET_ANGLE 30Hz</div>
+        </div>
+        <div class="offline" data-el="offline_overlay" data-when="offline">连接断开 · 重连中…</div>
+      </section>
+    </div>
+
+    <div id="navbar"></div>
+  </div>
+</div></div>
+<div id="caption">360 × 800 dp（@3x = 1080 × 2400 px）· 状态栏/手势条为系统区域，内容不得侵入（点"安全区"检查）</div>
+
+<!-- ===== UI-SPEC：单一事实源（外观 + 交互 + 边界态 + mock，改 UI 先改这里） ===== -->
+<script id="ui-spec" type="application/json">
+{
+  "meta": { "app_name": "Luna 体感", "application_id": "com.xsh.lunamotion",
+            "base_viewport": "360x800dp@3x", "spec_version": "R1.0" },
+  "tokens": {
+    "color": { "primary": "#22D3EE", "on_primary": "#06222B", "surface": "#1A222C",
+               "background": "#0E141B", "text_primary": "#F2F6FA",
+               "text_secondary": "#8A97A6", "divider": "#263140", "error": "#FF4D4F" },
+    "type":   { "title_l": "600 22px", "title_m": "600 16px", "body": "400 14px", "caption": "400 12px" },
+    "space":  { "page_pad": "16px", "item_gap": "8px", "radius": "12px" }
+  },
+  "variants": { "A": {} },
+  "pages": [
+    { "id": "P1", "title": "连接页", "start": true, "nav": "root", "frs": ["FR-001", "FR-002", "FR-003", "FR-013"] },
+    { "id": "P2", "title": "体感控制页", "nav": "push", "frs": ["FR-004", "FR-005", "FR-006", "FR-007", "FR-008", "FR-009", "FR-010", "FR-011", "FR-012", "FR-013"] }
+  ],
+  "elements": [
+    { "page": "P1", "id": "page_P1", "type": "page", "testTag": "com.xsh.lunamotion:id/page_P1" },
+    { "page": "P1", "id": "conn_title", "type": "text", "text": "Luna 体感", "testTag": "com.xsh.lunamotion:id/conn_title", "fr": "FR-001" },
+    { "page": "P1", "id": "device_card", "type": "card", "testTag": "com.xsh.lunamotion:id/device_card", "fr": "FR-001" },
+    { "page": "P1", "id": "device_name", "type": "text", "text": "Insta360 Luna Ultra", "testTag": "com.xsh.lunamotion:id/device_name", "fr": "FR-001" },
+    { "page": "P1", "id": "device_sub", "type": "text", "text": "BLE 引导配网 · Wi-Fi TCP 控制", "testTag": "com.xsh.lunamotion:id/device_sub", "fr": "FR-001" },
+    { "page": "P1", "id": "steps_card", "type": "card", "testTag": "com.xsh.lunamotion:id/steps_card", "fr": "FR-001" },
+    { "page": "P1", "id": "step_1", "type": "list_item", "text": "扫描相机 BLE", "testTag": "com.xsh.lunamotion:id/step_1", "fr": "FR-001" },
+    { "page": "P1", "id": "step_2", "type": "list_item", "text": "BLE 密钥交换", "testTag": "com.xsh.lunamotion:id/step_2", "fr": "FR-001" },
+    { "page": "P1", "id": "step_3", "type": "list_item", "text": "相机屏幕确认授权", "testTag": "com.xsh.lunamotion:id/step_3", "fr": "FR-001" },
+    { "page": "P1", "id": "step_4", "type": "list_item", "text": "读取 Wi-Fi 凭据", "testTag": "com.xsh.lunamotion:id/step_4", "fr": "FR-002" },
+    { "page": "P1", "id": "step_5", "type": "list_item", "text": "接入相机网络 · 建立控制会话", "testTag": "com.xsh.lunamotion:id/step_5", "fr": "FR-003" },
+    { "page": "P1", "id": "btn_connect", "type": "button", "text": "开始连接", "testTag": "com.xsh.lunamotion:id/btn_connect", "fr": "FR-001" },
+    { "page": "P1", "id": "conn_error", "type": "text", "testTag": "com.xsh.lunamotion:id/conn_error", "fr": "FR-013" },
+    { "page": "P1", "id": "conn_hint", "type": "text", "text": "首次使用需在相机屏幕上确认授权 · 连接成功后自动进入控制页", "testTag": "com.xsh.lunamotion:id/conn_hint", "fr": "FR-001" },
+
+    { "page": "P2", "id": "page_P2", "type": "page", "testTag": "com.xsh.lunamotion:id/page_P2" },
+    { "page": "P2", "id": "link_dot", "type": "indicator", "testTag": "com.xsh.lunamotion:id/link_dot", "fr": "FR-003" },
+    { "page": "P2", "id": "link_text", "type": "text", "testTag": "com.xsh.lunamotion:id/link_text", "fr": "FR-003" },
+    { "page": "P2", "id": "fw_text", "type": "text", "testTag": "com.xsh.lunamotion:id/fw_text", "fr": "FR-003" },
+    { "page": "P2", "id": "rec_pill", "type": "indicator", "testTag": "com.xsh.lunamotion:id/rec_pill", "fr": "FR-008" },
+    { "page": "P2", "id": "rec_time", "type": "text", "testTag": "com.xsh.lunamotion:id/rec_time", "fr": "FR-008" },
+    { "page": "P2", "id": "angle_card", "type": "card", "testTag": "com.xsh.lunamotion:id/angle_card", "fr": "FR-010" },
+    { "page": "P2", "id": "label_yaw", "type": "text", "text": "云台方位角 YAW", "testTag": "com.xsh.lunamotion:id/label_yaw", "fr": "FR-010" },
+    { "page": "P2", "id": "angle_yaw", "type": "text", "testTag": "com.xsh.lunamotion:id/angle_yaw", "fr": "FR-010" },
+    { "page": "P2", "id": "label_pitch", "type": "text", "text": "云台俯仰角 PITCH", "testTag": "com.xsh.lunamotion:id/label_pitch", "fr": "FR-010" },
+    { "page": "P2", "id": "angle_pitch", "type": "text", "testTag": "com.xsh.lunamotion:id/angle_pitch", "fr": "FR-010" },
+    { "page": "P2", "id": "calib_hint", "type": "text", "testTag": "com.xsh.lunamotion:id/calib_hint", "fr": "FR-005" },
+    { "page": "P2", "id": "btn_recenter", "type": "button", "text": "回正", "testTag": "com.xsh.lunamotion:id/btn_recenter", "fr": "FR-006" },
+    { "page": "P2", "id": "btn_recalib", "type": "button", "text": "重校准", "testTag": "com.xsh.lunamotion:id/btn_recalib", "fr": "FR-009" },
+    { "page": "P2", "id": "btn_photo", "type": "button", "text": "拍照", "testTag": "com.xsh.lunamotion:id/btn_photo", "fr": "FR-007" },
+    { "page": "P2", "id": "btn_record", "type": "button", "text": "● 录像", "testTag": "com.xsh.lunamotion:id/btn_record", "fr": "FR-008" },
+    { "page": "P2", "id": "gesture_hint", "type": "text", "text": "倾斜手机 → 云台实时指向 · SET_ANGLE 30Hz", "testTag": "com.xsh.lunamotion:id/gesture_hint", "fr": "FR-004" },
+    { "page": "P2", "id": "offline_overlay", "type": "overlay", "text": "连接断开 · 重连中…", "testTag": "com.xsh.lunamotion:id/offline_overlay", "fr": "FR-013" }
+  ],
+  "states": {
+    "P1": { "vars": { "view": "idle", "connecting": false, "conn_label": "开始连接", "err_text": "",
+      "s1_state": "active", "s2_state": "pending", "s3_state": "pending", "s4_state": "pending", "s5_state": "pending" } },
+    "P2": { "vars": { "view": "ok", "offline": false,
+      "link_text": "已连接 · Luna Ultra", "fw_text": "fw v1.1.22",
+      "recording": false, "rec_time": "00:00", "record_label": "● 录像",
+      "yaw": -32.5, "pitch": 10.2, "calib_hint": "已标定 · 手机指哪云台打哪" } }
+  },
+  "interactions": [
+    { "el": "btn_connect", "on": "click",
+      "do": [ { "set": { "connecting": true, "conn_label": "连接中…" } }, { "mock": "m_scan" } ] },
+    { "el": "btn_recenter", "on": "click", "do": [ { "mock": "m_recenter" } ] },
+    { "el": "btn_recalib", "on": "click", "do": [ { "toast": "已重新标定零点" } ] },
+    { "el": "btn_photo", "on": "click", "do": [ { "mock": "m_photo" } ] },
+    { "el": "btn_record", "on": "click", "do": [ { "custom": "recordToggle" } ] }
+  ],
+  "mock": {
+    "m_scan":    { "delay_ms": 900,  "then": [ { "set": { "s1_state": "done", "s2_state": "active" } }, { "mock": "m_keyx" } ] },
+    "m_keyx":    { "delay_ms": 800,  "then": [ { "set": { "s2_state": "done", "s3_state": "active" } }, { "mock": "m_confirm" } ] },
+    "m_confirm": { "delay_ms": 1300, "then": [ { "set": { "s3_state": "done", "s4_state": "active" } }, { "mock": "m_wifi" } ] },
+    "m_wifi":    { "delay_ms": 900,  "then": [ { "set": { "s4_state": "done", "s5_state": "active" } }, { "mock": "m_tcp" } ] },
+    "m_tcp":     { "delay_ms": 900,  "then": [ { "set": { "s5_state": "done", "connecting": false, "conn_label": "已连接" } }, { "navigate": "P2" } ] },
+    "m_recenter":{ "delay_ms": 700,  "then": [ { "set": { "yaw": 0, "pitch": 0 } }, { "toast": "已回正 · 零点已重置" } ] },
+    "m_photo":   { "delay_ms": 600,  "then": [ { "toast": "已拍摄" } ] }
+  },
+  "dialogs": {}
+}
+</script>
+
+<script id="ui-spec-engine">
+/* ui-spec-engine.js — android-app-builder 设计稿交互引擎 v1.0（规格驱动）
+ *
+ * 职责：只"解释" UI-SPEC，不允许原型做出规格里没有的行为——这是原型能被
+ * 一比一复刻到 App 的前提。生成设计稿时把本文件整段内联进 ui-design.html
+ * 的 <script id="ui-spec-engine">（保持单文件），不要手改引擎逻辑。
+ *
+ * UI-SPEC 需要的段：pages / elements（含 rules、{id} 占位 testTag）/ states
+ * （每页 vars，含 view）/ interactions / mock / dialogs。
+ * 绑定属性（5 个）：data-bind="var|fixed:1|unit:℃"  data-show="!loading"
+ *   data-when="empty"（按页面 var `view` 或最近 [data-view] 指定的 var）
+ *   data-list="items"（子 <template> 内允许 {{field}}）  data-attr="enabled:!loading;checked:on"
+ * 动作词汇（固定）：navigate / back / set / dialog / toast / validate / mock / custom
+ * 事件：click / toggle（.switch 或 role=switch 的点击，$value=新值）/ input（$value=文本）
+ * URL 参数：?page=P1&bare=1 单页截图；?run=1&el=X&on=click[&index=0][&pre_dialog=D]
+ *   [&input_<el>=v][&value=v] 预言机模式——执行后把可观测快照写进 pre#aad-snapshot
+ *   （注意：此处不要写成完整标签字面量，否则 dump-dom 提取正则会先命中注释）。
+ */
+(function () {
+  "use strict";
+  var specEl = document.getElementById("ui-spec");
+  if (!specEl) { console.error("[aad] ui-spec script missing"); return; }
+  var SPEC = JSON.parse(specEl.textContent);
+  var qs = new URLSearchParams(location.search);
+  var S = { page: null, history: [], dialog: null, toast: null, vars: {}, pending: 0, breadcrumbs: [] };
+
+  /* ---------- 状态 ---------- */
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  (SPEC.pages || []).forEach(function (p) {
+    S.vars[p.id] = clone(((SPEC.states || {})[p.id] || {}).vars || {});
+    if (S.vars[p.id].errors === undefined) S.vars[p.id].errors = {};
+    if (S.vars[p.id].view === undefined) S.vars[p.id].view = "ok";
+  });
+  S.vars.__dialog = { errors: {} };
+  function pageVars() { return S.vars[S.page] || {}; }
+  function dialogVars() { return S.vars.__dialog; }
+  function getVar(path, ctx) {
+    if (ctx && path === "$value") return ctx.$value;
+    if (ctx && ctx.$item && path.indexOf("$item.") === 0) return ctx.$item[path.slice(6)];
+    var parts = path.split("."), cur = null;
+    if (S.dialog && parts[0] in dialogVars()) cur = dialogVars();
+    else cur = pageVars();
+    for (var i = 0; i < parts.length && cur != null; i++) cur = cur[parts[i]];
+    return cur;
+  }
+  function setPath(target, path, val) {
+    var parts = path.split("."), cur = target;
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (cur[parts[i]] == null || typeof cur[parts[i]] !== "object") cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = val;
+  }
+  function resolve(v, ctx) {
+    return (typeof v === "string" && v.charAt(0) === "$") ? getVar(v, ctx) : v;
+  }
+  function elementById(id) {
+    return (SPEC.elements || []).filter(function (e) { return e.id === id; })[0] || null;
+  }
+  /* 约定 testTag：对话框根 dialog_<id>、动作按钮 dialog_<id>_<action>、校验错误 <input>_error */
+  function conv(id) { return ((SPEC.meta || {}).application_id || "app") + ":id/" + id; }
+  function startPage() {
+    var p = (SPEC.pages || []).filter(function (x) { return x.start; })[0] || (SPEC.pages || [])[0];
+    return p ? p.id : null;
+  }
+
+  /* ---------- 过滤器 ---------- */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDate(v, fmt) {
+    var d = new Date(v); if (isNaN(d.getTime())) return "";
+    return fmt.replace("yyyy", d.getFullYear()).replace("MM", pad(d.getMonth() + 1))
+      .replace("dd", pad(d.getDate())).replace("HH", pad(d.getHours()))
+      .replace("mm", pad(d.getMinutes())).replace("ss", pad(d.getSeconds()));
+  }
+  function applyFilters(val, filters) {
+    filters.forEach(function (f) {
+      var kv = f.split(":"), name = kv[0].trim(), arg = kv.slice(1).join(":").trim();
+      if (name === "fixed") val = (val == null || val === "") ? "" : Number(val).toFixed(parseInt(arg || "0", 10));
+      else if (name === "unit") val = (val == null ? "" : val) + arg;
+      else if (name === "date") val = fmtDate(val, arg || "HH:mm");
+    });
+    return val == null ? "" : String(val);
+  }
+  function evalBind(expr, ctx) {
+    var parts = expr.split("|");
+    return applyFilters(getVar(parts[0].trim(), ctx), parts.slice(1));
+  }
+  function truthy(expr, ctx) {
+    expr = expr.trim();
+    var neg = expr.charAt(0) === "!";
+    var v = getVar(neg ? expr.slice(1) : expr, ctx);
+    var t = !!v && !(Array.isArray(v) && v.length === 0);
+    return neg ? !t : t;
+  }
+
+  /* ---------- 渲染 ---------- */
+  function inList(el) { var n = el.parentElement; while (n) { if (n.hasAttribute && n.hasAttribute("data-list")) return true; n = n.parentElement; } return false; }
+  function itemCtx(el) { var n = el.closest("[data-item-index]"); return n && n.__item ? { $item: n.__item } : null; }
+  function applyAttrs(el, ctx) {
+    el.dataset.attr.split(";").forEach(function (pair) {
+      var kv = pair.split(":"), key = kv[0].trim(), v = truthy(kv.slice(1).join(":"), ctx);
+      if (key === "enabled") { el.disabled = !v; el.classList.toggle("disabled", !v); }
+      else if (key === "checked") { el.classList.toggle("on", v); el.setAttribute("aria-checked", v ? "true" : "false"); if ("checked" in el) el.checked = v; }
+      else if (key.indexOf("class:") === 0) el.classList.toggle(key.slice(6), v);
+    });
+  }
+  function bindWithin(root, ctx, skipLists) {
+    root.querySelectorAll("[data-bind]").forEach(function (el) { if (skipLists && inList(el)) return; el.textContent = evalBind(el.dataset.bind, itemCtx(el) || ctx); });
+    root.querySelectorAll("[data-show]").forEach(function (el) { if (skipLists && inList(el)) return; el.style.display = truthy(el.dataset.show, itemCtx(el) || ctx) ? "" : "none"; });
+    root.querySelectorAll("[data-when]").forEach(function (el) {
+      if (skipLists && inList(el)) return;
+      var holder = el.closest("[data-view]"), viewVar = holder ? holder.dataset.view : "view";
+      var cur = getVar(viewVar) || "ok";
+      el.style.display = el.dataset.when.split("|").indexOf(String(cur)) >= 0 ? "" : "none";
+    });
+    root.querySelectorAll("[data-attr]").forEach(function (el) { if (skipLists && inList(el)) return; applyAttrs(el, itemCtx(el) || ctx); });
+  }
+  function renderList(el) {
+    var items = getVar(el.dataset.list) || [];
+    var tpl = el.querySelector("template"); if (!tpl) return;
+    el.querySelectorAll("[data-item-index]").forEach(function (n) { n.remove(); });
+    items.forEach(function (item, i) {
+      var html = tpl.innerHTML.replace(/\{\{\s*([\w.]+)\s*\}\}/g, function (_, k) { var v = item[k]; return v == null ? "" : String(v); });
+      var wrap = document.createElement("div"); wrap.innerHTML = html.trim();
+      var node = wrap.firstElementChild; if (!node) return;
+      node.setAttribute("data-item-index", String(i));
+      node.__item = item;
+      var sp = node.getAttribute("data-el") ? elementById(node.getAttribute("data-el")) : null;
+      if (sp && sp.testTag) node.setAttribute("data-testtag", sp.testTag.replace("{id}", item.id));
+      bindWithin(node, { $item: item }, false);
+      el.appendChild(node);
+    });
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function renderDialog() {
+    var old = document.getElementById("aad-dialog"); if (old) old.remove();
+    if (!S.dialog) return;
+    var d = (SPEC.dialogs || {})[S.dialog]; if (!d) return;
+    var ov = document.createElement("div"); ov.id = "aad-dialog"; ov.className = "aad-overlay";
+    ov.setAttribute("data-dialog", S.dialog); ov.setAttribute("data-el", "dialog_" + S.dialog);
+    var box = document.createElement("div"); box.className = "aad-dialog";
+    box.innerHTML = "<h3>" + esc(d.title || "") + "</h3>" + (d.text ? "<p>" + esc(d.text) + "</p>" : "");
+    (d.inputs || []).forEach(function (id) {
+      var sp = elementById(id) || {};
+      var inp = document.createElement("input"); inp.setAttribute("data-el", id); inp.placeholder = sp.placeholder || ""; inp.value = dialogVars()[id] || "";
+      var err = document.createElement("div"); err.className = "aad-err"; err.setAttribute("data-el", id + "_error"); err.setAttribute("data-bind", "errors." + id);
+      box.appendChild(inp); box.appendChild(err);
+    });
+    var acts = document.createElement("div"); acts.className = "aad-actions";
+    (d.actions || []).forEach(function (a) {
+      var b = document.createElement("button"); b.className = "aad-btn" + (a.primary ? " primary" : "");
+      b.textContent = a.label; b.setAttribute("data-el", S.dialog + "_" + a.id); acts.appendChild(b);
+    });
+    box.appendChild(acts); ov.appendChild(box);
+    (document.getElementById("screen") || document.body).appendChild(ov);
+    bindWithin(box, null, false);
+  }
+  function renderToast() {
+    var old = document.getElementById("aad-toast"); if (old) old.remove();
+    if (!S.toast) return;
+    var t = document.createElement("div"); t.id = "aad-toast"; t.className = "aad-toast"; t.textContent = S.toast;
+    (document.getElementById("screen") || document.body).appendChild(t);
+  }
+  function render() {
+    document.querySelectorAll(".page").forEach(function (p) { p.classList.toggle("active", p.dataset.page === S.page); });
+    document.querySelectorAll("[data-tab]").forEach(function (t) { t.classList.toggle("active", t.dataset.tab === S.page); });
+    var root = document.querySelector('.page[data-page="' + S.page + '"]');
+    if (root) { root.querySelectorAll("[data-list]").forEach(renderList); bindWithin(root, null, true); }
+    var tabs = document.getElementById("bottomtabs"); if (tabs) bindWithin(tabs, null, false);
+    renderDialog(); renderToast();
+  }
+
+  /* ---------- 动作 ---------- */
+  function bc(line) {
+    S.breadcrumbs.push(line);
+    if (S.breadcrumbs.length > 100) S.breadcrumbs.shift();
+  }
+  function navigate(to, params, ctx) {
+    if (!S.vars[to]) { console.warn("[aad] navigate to unknown page " + to); return; }
+    if (S.page && S.page !== to) S.history.push(S.page);
+    if (S.page !== to) bc("page " + to);
+    Object.keys(params || {}).forEach(function (k) { setPath(S.vars[to], k, resolve(params[k], ctx)); });
+    S.page = to; S.dialog = null;
+  }
+  function back() { var prev = S.history.pop(); if (prev) { S.page = prev; bc("page " + prev); } S.dialog = null; }
+  function showToast(msg) { S.toast = msg; setTimeout(function () { if (S.toast === msg) { S.toast = null; render(); } }, 2000); }
+  function validate(ids) {
+    var ok = true, target = S.dialog ? dialogVars() : pageVars();
+    if (!target.errors) target.errors = {};
+    ids.forEach(function (id) {
+      var sp = elementById(id) || {}, rules = sp.rules || {};
+      var v = (S.dialog && id in dialogVars()) ? dialogVars()[id] : getVar(id);
+      var s = v == null ? "" : String(v), err = null;
+      if (rules.required && s.trim() === "") err = rules.msg || "必填";
+      else if (rules.pattern && s && !(new RegExp(rules.pattern)).test(s)) err = rules.msg || "格式不正确";
+      else if (rules.min != null && s !== "" && Number(s) < rules.min) err = rules.msg || ("不能小于 " + rules.min);
+      else if (rules.max != null && s !== "" && Number(s) > rules.max) err = rules.msg || ("不能大于 " + rules.max);
+      if (err) { target.errors[id] = err; ok = false; } else delete target.errors[id];
+    });
+    return ok;
+  }
+  function runActions(list, ctx) {
+    for (var i = 0; i < (list || []).length; i++) {
+      var a = list[i], k = Object.keys(a).filter(function (x) { return x !== "params"; })[0];
+      if (k === "navigate") navigate(a.navigate, a.params, ctx);
+      else if (k === "back") back();
+      else if (k === "set") { var pv = pageVars(); Object.keys(a.set).forEach(function (key) { setPath(pv, key, resolve(a.set[key], ctx)); }); }
+      else if (k === "dialog") { if (a.dialog) { S.dialog = a.dialog; S.vars.__dialog = { errors: {} }; } else S.dialog = null; }
+      else if (k === "toast") showToast(String(resolve(a.toast, ctx)));
+      else if (k === "validate") { if (!validate(a.validate)) { render(); return false; } }
+      else if (k === "mock") scheduleMock(a.mock, ctx);
+      else if (k === "custom") { var fn = (window.__aadCustom || {})[a.custom]; if (typeof fn === "function") fn(S, ctx); else console.warn("[aad] custom fn missing: " + a.custom); }
+      else console.warn("[aad] unknown action", a);
+    }
+    render();
+    return true;
+  }
+  function scheduleMock(name, ctx) {
+    var m = (SPEC.mock || {})[name]; if (!m) { console.warn("[aad] mock missing " + name); return; }
+    S.pending++;
+    setTimeout(function () { runActions(m.then || [], ctx); S.pending--; render(); }, m.delay_ms || 0);
+  }
+  function findActions(id, on) {
+    if (S.dialog) {
+      var d = (SPEC.dialogs || {})[S.dialog] || {};
+      var act = (d.actions || []).filter(function (x) { return S.dialog + "_" + x.id === id; })[0];
+      if (act && on === "click") return act.do || [];
+    }
+    var it = (SPEC.interactions || []).filter(function (x) { return x.el === id && (x.on || "click") === on; })[0];
+    return it ? (it.do || []) : null;
+  }
+  function fire(id, on, ctx) {
+    bc(id + " " + on);
+    var acts = findActions(id, on);
+    if (acts) runActions(acts, ctx); else render();
+  }
+
+  /* ---------- 事件 ---------- */
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-el]"); if (!el || el.tagName === "INPUT") return;
+    var ctx = itemCtx(el) || {};
+    var isSwitch = el.classList.contains("switch") || el.getAttribute("role") === "switch";
+    if (isSwitch) { var cur = el.classList.contains("on"); ctx.$value = !cur; el.classList.toggle("on", !cur); }
+    fire(el.getAttribute("data-el"), isSwitch ? "toggle" : "click", ctx);
+  });
+  document.addEventListener("input", function (e) {
+    var el = e.target.closest("[data-el]"); if (!el) return;
+    var id = el.getAttribute("data-el");
+    (S.dialog ? dialogVars() : pageVars())[id] = el.value;
+    fire(id, "input", { $value: el.value });
+  });
+
+  /* ---------- 快照（可观测行为） ---------- */
+  function visible(el) {
+    if (!el) return false;
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      if (n.style && n.style.display === "none") return false;
+      if (n.classList && n.classList.contains("page") && !n.classList.contains("active")) return false;
+    }
+    return true;
+  }
+  function elSnap(el, tag) {
+    var o = { visible: visible(el), testTag: tag || null };
+    if (el) {
+      o.text = (el.textContent || "").trim();
+      o.dynamic = el.hasAttribute("data-bind") || el.querySelector("[data-bind]") != null;
+      if (el.classList.contains("switch") || el.getAttribute("role") === "switch") o.checked = el.classList.contains("on");
+      if (el.hasAttribute("data-list")) o.count = el.querySelectorAll("[data-item-index]").length;
+    }
+    return o;
+  }
+  function snapshot() {
+    var out = { page: S.page, dialog: S.dialog, toast: S.toast, breadcrumbs: S.breadcrumbs.slice(-50), elements: {}, vars: clone(pageVars()) };
+    (SPEC.elements || []).forEach(function (sp) {
+      var inScope = sp.page === S.page || sp.page === "__tabs__" || (sp.dialog && sp.dialog === S.dialog);
+      if (!inScope) return;
+      if (sp.testTag && sp.testTag.indexOf("{id}") >= 0) {
+        document.querySelectorAll('[data-el="' + sp.id + '"][data-item-index]').forEach(function (n) {
+          out.elements[sp.id + "_" + n.__item.id] = elSnap(n, sp.testTag.replace("{id}", n.__item.id));
+        });
+        return;
+      }
+      out.elements[sp.id] = elSnap(document.querySelector('[data-el="' + sp.id + '"]'), sp.testTag || null);
+    });
+    if (S.dialog) {
+      var d = (SPEC.dialogs || {})[S.dialog] || {};
+      out.dialog_testTag = conv("dialog_" + S.dialog);
+      (d.actions || []).forEach(function (a) {
+        var id = S.dialog + "_" + a.id;
+        out.elements[id] = elSnap(document.querySelector('[data-el="' + id + '"]'), conv("dialog_" + id));
+      });
+      (d.inputs || []).forEach(function (id) {
+        var errId = id + "_error";
+        out.elements[errId] = elSnap(document.querySelector('[data-el="' + errId + '"]'), conv(errId));
+        out.elements[errId].dynamic = true;
+      });
+    }
+    return out;
+  }
+
+  /* ---------- tokens / 变体 ---------- */
+  var TOKEN_MAP = { "color.primary": "--c-primary", "color.on_primary": "--c-on-primary", "color.surface": "--c-surface",
+    "color.background": "--c-background", "color.text_primary": "--c-text", "color.text_secondary": "--c-text-2",
+    "color.divider": "--c-divider", "color.error": "--c-error", "space.page_pad": "--s-page", "space.item_gap": "--s-gap", "space.radius": "--radius" };
+  function applyVariant(v) {
+    var t = clone(SPEC.tokens || {}), ov = ((SPEC.variants || {})[v]) || {};
+    Object.keys(ov).forEach(function (k) { setPath(t, k, ov[k]); });
+    Object.keys(TOKEN_MAP).forEach(function (k) {
+      var parts = k.split("."), cur = t;
+      for (var i = 0; i < parts.length && cur; i++) cur = cur[parts[i]];
+      if (typeof cur === "string") document.documentElement.style.setProperty(TOKEN_MAP[k], cur);
+    });
+    document.body.setAttribute("data-variant", v);
+  }
+
+  /* ---------- 启动 ---------- */
+  if (qs.get("bare") === "1") document.body.classList.add("bare");
+  applyVariant(qs.get("variant") || "A");
+  S.page = qs.get("page") || startPage();
+  render();
+  /* 预言机：按 el/on/index 触发一个交互（与设备执行器同语义） */
+  function triggerEl(el, on, index, value) {
+    var nodes = document.querySelectorAll('[data-el="' + el + '"]'), node = nodes[0];
+    if (nodes.length > 1 || (node && node.hasAttribute("data-item-index"))) node = nodes[index] || node;
+    var ctx = (node && node.__item) ? { $item: node.__item } : {};
+    if (on === "toggle") { var cur = node ? node.classList.contains("on") : false; ctx.$value = !cur; if (node) node.classList.toggle("on", !cur); }
+    if (on === "input") { ctx.$value = value || ""; (S.dialog ? dialogVars() : pageVars())[el] = ctx.$value; }
+    fire(el, on, ctx);
+  }
+  if (qs.get("run") === "1") {
+    /* 1) 回放前置路径：path=el:on:index,el:on:index（与 run_interaction_tcs.py 同序列） */
+    (qs.get("path") || "").split(",").filter(Boolean).forEach(function (step) {
+      var p = step.split(":"); triggerEl(p[0], p[1] || "click", parseInt(p[2] || "0", 10));
+    });
+    /* 2) 兼容旧参数：pre_dialog 直接打开对话框（找不到 opener 时强制打开） */
+    var preDialog = qs.get("pre_dialog");
+    if (preDialog && S.dialog !== preDialog) {
+      var opener = (SPEC.interactions || []).filter(function (x) { return (x.do || []).some(function (a) { return a.dialog === preDialog; }); })[0];
+      if (opener) triggerEl(opener.el, opener.on || "click", opener.index || 0); else { S.dialog = preDialog; S.vars.__dialog = { errors: {} }; render(); }
+    }
+    /* 3) 预填输入：input_<el>=value */
+    qs.forEach(function (v, k) { if (k.indexOf("input_") === 0) (S.dialog ? dialogVars() : pageVars())[k.slice(6)] = v; });
+    render();
+    /* 4) 触发目标交互 */
+    var el = qs.get("el");
+    if (el) triggerEl(el, qs.get("on") || "click", parseInt(qs.get("index") || "0", 10), qs.get("value"));
+    /* 5) 等 mock 全部落地后写快照 */
+    var iv = setInterval(function () {
+      if (S.pending > 0) return;
+      clearInterval(iv);
+      var pre = document.createElement("pre"); pre.id = "aad-snapshot";
+      pre.textContent = JSON.stringify(snapshot()); document.body.appendChild(pre);
+    }, 30);
+  }
+  window.__aad = { state: S, spec: SPEC, snapshot: snapshot, render: render, run: runActions, applyVariant: applyVariant, fire: fire, trigger: triggerEl };
+})();
+</script>
+
+<script>
+/* 规格外补充：recordToggle 自定义动作（录像单键 toggle——引擎无条件分支词汇，
+   按规格约定记 custom 归人工验证；快照仍可观测 recording/record_label/rec_time）。
+   注意：引擎 data-attr 的 class 分支在本版本不可用，步骤点颜色走 data-view+data-when。 */
+(function () {
+  window.__aadCustom = window.__aadCustom || {};
+  window.__aadCustom.recordToggle = function (S) {
+    var pv = S.vars[S.page] || {};
+    pv.recording = !pv.recording;
+    pv.record_label = pv.recording ? "■ 停止" : "● 录像";
+    var el = document.querySelector('[data-el="btn_record"]');
+    if (el) el.classList.toggle("recording", pv.recording);
+    if (pv.recording) {
+      pv.rec_time = "00:00";
+      setTimeout(function () {
+        if (pv.recording) { pv.rec_time = "00:01"; if (window.__aad) window.__aad.render(); }
+      }, 1000);
+    } else {
+      pv.rec_time = "00:00";
+    }
+  };
+})();
+</script>
+
+<script>
+(function () {
+  /* 模板专属 UI：工具栏/规格核对/缩放/状态栏时间（引擎不管这些） */
+  var qs = new URLSearchParams(location.search);
+  if (qs.get("bare") !== "1") {
+    var ids = {}; (window.__aad.spec.elements || []).forEach(function (x) { ids[x.id] = 1; });
+    var htmlEls = [].slice.call(document.querySelectorAll("[data-el]")).filter(function (x) {
+      return !x.closest("#aad-dialog");
+    });
+    var missing = htmlEls.filter(function (x) { return !ids[x.dataset.el]; });
+    document.getElementById("spec-check").textContent =
+      "UI-SPEC 覆盖 " + (htmlEls.length - missing.length) + "/" + htmlEls.length +
+      (missing.length ? "（未登记: " + missing.map(function (x) { return x.dataset.el; }).join(", ") + "）" : "");
+    document.getElementById("btn-spec").onclick = function () { document.body.classList.toggle("check-spec"); };
+    document.getElementById("btn-safe").onclick = function () { document.body.classList.toggle("show-safe"); };
+    document.getElementById("zoom").onchange = function () {
+      document.getElementById("frame").style.transform = "scale(" + this.value + ")"; };
+  }
+  function tick() { var d = new Date();
+    document.getElementById("sb-time").textContent = d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
+  tick(); setInterval(tick, 10000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Luna 体感</string>
+
+    <!-- P1 连接页 -->
+    <string name="conn_title">Luna 体感</string>
+    <string name="device_name">Insta360 Luna Ultra</string>
+    <string name="device_sub">BLE 引导配网 · Wi-Fi TCP 控制</string>
+    <string name="step_scan">扫描相机 BLE</string>
+    <string name="step_keyx">BLE 密钥交换</string>
+    <string name="step_confirm">相机屏幕确认授权</string>
+    <string name="step_wifi">读取 Wi-Fi 凭据</string>
+    <string name="step_tcp">接入相机网络 · 建立控制会话</string>
+    <string name="btn_connect_start">开始连接</string>
+    <string name="btn_connect_running">连接中…</string>
+    <string name="btn_connect_retry">重新连接</string>
+    <string name="conn_hint">首次使用需在相机屏幕上确认授权 · 连接成功后自动进入控制页</string>
+
+    <!-- P2 体感控制页 -->
+    <string name="label_yaw">云台方位角 YAW</string>
+    <string name="label_pitch">云台俯仰角 PITCH</string>
+    <string name="calib_hint_calibrated">已标定 · 手机指哪云台打哪</string>
+    <string name="btn_recenter">回正</string>
+    <string name="btn_recalib">重校准</string>
+    <string name="btn_photo">拍照</string>
+    <string name="btn_record_start">● 录像</string>
+    <string name="btn_record_stop">■ 停止</string>
+    <string name="rec_pill_prefix">REC\u0020</string>
+    <string name="gesture_hint">倾斜手机 → 云台实时指向 · SET_ANGLE 30Hz</string>
+    <string name="offline_overlay">连接断开 · 重连中…</string>
+    <string name="link_connected">已连接 · Luna Ultra</string>
+    <string name="link_reconnecting">重连中…</string>
+
+    <!-- 一次性事件 toast -->
+    <string name="toast_photo_done">已拍摄</string>
+    <string name="toast_recenter_done">已回正 · 零点已重置</string>
+    <string name="toast_recalib_done">已重新标定零点</string>
+    <string name="toast_record_started">开始录制</string>
+    <string name="toast_record_stopped">已停止录制</string>
+
+    <!-- 错误文案（AppError → 用户可见） -->
+    <string name="err_ble_scan">未发现相机 BLE 广播：请确认相机已开机且手机蓝牙已开启</string>
+    <string name="err_ble_gatt">BLE 连接失败：GATT 指纹不符或连接超时</string>
+    <string name="err_key_exchange">密钥交换失败：相机未提供 scheme 3 加密</string>
+    <string name="err_need_confirm">等待机主在相机屏幕上确认授权（120 秒内）</string>
+    <string name="err_auth_rejected">相机拒绝了授权请求</string>
+    <string name="err_no_credentials">未读取到 Wi-Fi 凭据</string>
+    <string name="err_wifi_connect">接入相机 Wi-Fi 失败：请在系统弹窗中确认连接</string>
+    <string name="err_tcp_connect">控制会话建立失败：相机无响应或授权未通过</string>
+    <string name="err_permission">缺少蓝牙/定位权限，无法开始</string>
+</resources>

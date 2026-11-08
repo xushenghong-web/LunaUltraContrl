@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!-- icon-gallery.html — Luna 体感 图标候选预览页（android-app-builder Stage 1）
+     候选 5 个，viewBox 0 0 108 108，背景满铺 + 前景限中心 66x66 安全区。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>应用图标候选 — Luna 体感</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F3F4F6; color: #1A1C1E; font: 14px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; padding: 24px; }
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  header h1 { font-size: 18px; }
+  header button { border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer;
+    background: #1E88E5; color: #fff; font-size: 14px; }
+  header label { cursor: pointer; user-select: none; }
+  #grid { display: flex; flex-wrap: wrap; gap: 20px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; width: 300px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .card.sel { outline: 3px solid #1E88E5; }
+  .card h2 { font-size: 15px; margin-bottom: 10px; }
+  .row { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 12px; }
+  .icon { width: 96px; height: 96px; position: relative; flex: none; }
+  .icon svg { width: 100%; height: 100%; display: block; }
+  .icon.mask-circle    { border-radius: 50%; overflow: hidden; }
+  .icon.mask-rounded   { border-radius: 22px; overflow: hidden; }
+  .icon.mask-squircle  { border-radius: 27%; overflow: hidden; }
+  .safe::after { content: ""; position: absolute; left: 50%; top: 50%;
+    width: 58.7px; height: 58.7px; transform: translate(-50%,-50%);
+    border: 1px dashed rgba(255,0,90,.85); border-radius: 50%; z-index: 2; }
+  .mini { text-align: center; font-size: 11px; color: #5F6368; }
+  .desktop { width: 100%; height: 150px; border-radius: 10px; position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #74A8E8 0%, #9F7BE0 55%, #E9A0B4 100%);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; margin-bottom: 12px; }
+  .desktop .others { position: absolute; top: 10px; left: 10px; display: flex; gap: 12px; opacity: .55; }
+  .desktop .others i { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,.85); display: block; }
+  .desktop .appcell { text-align: center; }
+  .desktop .appcell .icon { width: 52px; height: 52px; }
+  .desktop .appcell .icon.mask-rounded { border-radius: 12px; }
+  .desktop .appcell span { font-size: 10px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); display: block; margin-top: 3px; }
+  textarea { width: 100%; height: 44px; border: 1px solid #DDD; border-radius: 8px;
+    padding: 6px 8px; font: 12px/1.4 inherit; resize: vertical; }
+  .pick { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; }
+  #result { margin-top: 18px; display: none; }
+  #result textarea { height: 90px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>应用图标候选 — Luna 体感</h1>
+  <label><input type="checkbox" id="safe-toggle"> 安全区叠加（66/108 圆）</label>
+  <label>预览 mask
+    <select id="mask-sel">
+      <option value="">无（原始 108 画布）</option>
+      <option value="mask-circle" selected>圆形</option>
+      <option value="mask-rounded">圆角方</option>
+      <option value="mask-squircle">方圆（Pixel 风）</option>
+    </select></label>
+  <button id="export">导出选择</button>
+</header>
+<div id="grid"></div>
+<div id="result"><h2 style="font-size:15px;margin-bottom:8px;">选择结果（回填 requirement.md）</h2>
+  <textarea id="result-json" readonly></textarea></div>
+
+<script>
+var APP_NAME = "Luna 体感";
+var CANDIDATES = [
+  { id: "candidate-1-aim", name: "瞄准准星", note: "深空黑蓝渐变底 + 电光青准星环 + 橙色云台点——体感瞄准核心概念，科技感强（推荐）",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1220"/><stop offset="1" stop-color="#152238"/></linearGradient></defs><rect x="0" y="0" width="108" height="108" fill="url(#g1)"/><circle cx="54" cy="54" r="19" fill="none" stroke="#22D3EE" stroke-width="4.5"/><line x1="54" y1="27" x2="54" y2="38" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round"/><line x1="54" y1="70" x2="54" y2="81" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round"/><line x1="27" y1="54" x2="38" y2="54" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round"/><line x1="70" y1="54" x2="81" y2="54" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round"/><circle cx="54" cy="54" r="5.5" fill="#FF6B3D"/></svg>' },
+  { id: "candidate-2-moon", name: "月相准星", note: "Luna=月：夜空底 + 白月牙 + 准星弧点缀，呼应产品名",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1E3D"/><stop offset="1" stop-color="#1B2F5C"/></linearGradient></defs><rect x="0" y="0" width="108" height="108" fill="url(#g2)"/><path d="M62 30 A25 25 0 1 0 62 78 A20.5 20.5 0 1 1 62 30 Z" fill="#F4F7FB"/><circle cx="70" cy="36" r="2.6" fill="#F4F7FB" opacity=".9"/><circle cx="78" cy="45" r="2" fill="#F4F7FB" opacity=".7"/><path d="M32 62 A23 23 0 0 1 40 42" fill="none" stroke="#22D3EE" stroke-width="4" stroke-linecap="round"/><circle cx="35" cy="70" r="4" fill="#FF6B3D"/></svg>' },
+  { id: "candidate-3-horizon", name: "姿态水平仪", note: "姿态仪符号：上青下深 + 白水平线，直指体感姿态映射",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="108" height="108" fill="#101826"/><circle cx="54" cy="54" r="27" fill="#1C2C44"/><path d="M27 54 A27 27 0 0 1 81 54 Z" fill="#22A7C4"/><line x1="24" y1="54" x2="84" y2="54" stroke="#F4F7FB" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="54" r="4.5" fill="#FF6B3D"/></svg>' },
+  { id: "candidate-4-phoneaim", name: "手机指向", note: "倾斜手机轮廓 + 指向线，强调\"手机指哪云台打哪\"",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E7490"/><stop offset="1" stop-color="#155E75"/></linearGradient></defs><rect x="0" y="0" width="108" height="108" fill="url(#g4)"/><g transform="rotate(14 54 54)"><rect x="40" y="30" width="28" height="48" rx="7" fill="none" stroke="#F4F7FB" stroke-width="4.5"/><line x1="47" y1="35.5" x2="61" y2="35.5" stroke="#F4F7FB" stroke-width="3" stroke-linecap="round"/></g><line x1="66" y1="66" x2="80" y2="80" stroke="#FDE68A" stroke-width="4.5" stroke-linecap="round"/><path d="M80 80 L69.5 78.5 M80 80 L78.5 69.5" stroke="#FDE68A" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>' },
+  { id: "candidate-5-orbit", name: "云台轨迹", note: "三段同心弧 + 中心云台点，运动轨迹感",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="108" height="108" fill="#0B1220"/><path d="M32 74 A27 27 0 0 1 40 34" fill="none" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round"/><path d="M50 24 A27 27 0 0 1 76 40" fill="none" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round" opacity=".75"/><path d="M80 62 A27 27 0 0 1 66 78" fill="none" stroke="#7DD3FC" stroke-width="4.5" stroke-linecap="round" opacity=".5"/><circle cx="54" cy="54" r="8" fill="#FF6B3D"/><circle cx="54" cy="54" r="2.8" fill="#0B1220"/></svg>' }
+];
+
+(function () {
+  var grid = document.getElementById("grid");
+  CANDIDATES.forEach(function (c) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<h2>' + c.id + ' · ' + c.name + '</h2>' +
+      '<div class="desktop"><div class="others"><i></i><i></i><i></i></div>' +
+      '<div class="appcell"><div class="icon mask-rounded app">' + c.svg + '</div><span>' + APP_NAME + '</span></div></div>' +
+      '<div class="row">' +
+        '<div class="mini"><div class="icon mask-cand">' + c.svg + '</div>原始 108</div>' +
+        '<div class="mini"><div class="icon mask-circle big">' + c.svg + '</div>圆形</div>' +
+        '<div class="mini"><div class="icon mask-squircle big">' + c.svg + '</div>方圆</div>' +
+      '</div>' +
+      '<div class="mini" style="text-align:left;color:#5F6368;">' + (c.note || '') + '</div>' +
+      '<div class="pick"><input type="radio" name="pick" id="r-' + c.id + '" value="' + c.id + '">' +
+      '<label for="r-' + c.id + '">选这个</label></div>' +
+      '<textarea placeholder="微调备注（配色/圆角/留白…）" data-note="' + c.id + '"></textarea>';
+    grid.appendChild(card);
+  });
+
+  function eachIcon(fn) {
+    document.querySelectorAll(".mask-cand, .app").forEach(fn);
+  }
+  function applyMask() {
+    var m = document.getElementById("mask-sel").value;
+    eachIcon(function (el) {
+      el.classList.remove("mask-circle", "mask-rounded", "mask-squircle");
+      if (m) el.classList.add(m);
+    });
+  }
+  document.getElementById("mask-sel").onchange = applyMask;
+  applyMask();
+  document.getElementById("safe-toggle").onchange = function () {
+    document.querySelectorAll(".icon").forEach(function (el) {
+      el.classList.toggle("safe", this.checked);
+    }, this);
+  };
+  document.getElementById("export").onclick = function () {
+    var sel = document.querySelector('input[name="pick"]:checked');
+    if (!sel) { alert("请先选择一个候选"); return; }
+    var notes = document.querySelector('[data-note="' + sel.value + '"]').value;
+    var out = JSON.stringify({ selected: sel.value, notes: notes,
+      candidates_total: CANDIDATES.length, date: new Date().toISOString().slice(0, 10) }, null, 2);
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result-json").value = out;
+    if (navigator.clipboard) navigator.clipboard.writeText(out).catch(function () {});
+    document.querySelectorAll(".card").forEach(function (c) {
+      c.classList.toggle("sel", c.querySelector('input[value="' + sel.value + '"]') != null);
+    });
+  };
+})();
+</script>
+</body>
+</html>

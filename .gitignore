@@ -3,3 +3,12 @@
 logs/
 __pycache__/
 *.pyc
+
+# Android 工程（android/luna_motion）
+android/luna_motion/.gradle/
+android/luna_motion/build/
+android/luna_motion/app/build/
+android/luna_motion/local.properties
+android/luna_motion/keystore.properties
+android/luna_motion/appdev/.device_guard/
+*.apk.idsig
