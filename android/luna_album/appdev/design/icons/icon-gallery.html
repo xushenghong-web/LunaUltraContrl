@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!-- icon-gallery.html — Luna 相册 图标候选预览页（android-app-builder Stage 1）
+     候选 5 个，viewBox 0 0 108 108，背景满铺 + 前景限中心 66x66 安全区。 -->
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="UTF-8">
+<title>应用图标候选 — Luna 相册</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F3F4F6; color: #1A1C1E; font: 14px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; padding: 24px; }
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  header h1 { font-size: 18px; }
+  header button { border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer;
+    background: #1E88E5; color: #fff; font-size: 14px; }
+  header label { cursor: pointer; user-select: none; }
+  #grid { display: flex; flex-wrap: wrap; gap: 20px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; width: 300px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .card.sel { outline: 3px solid #1E88E5; }
+  .card h2 { font-size: 15px; margin-bottom: 10px; }
+  .row { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 12px; }
+  .icon { width: 96px; height: 96px; position: relative; flex: none; }
+  .icon svg { width: 100%; height: 100%; display: block; }
+  .icon.mask-circle    { border-radius: 50%; overflow: hidden; }
+  .icon.mask-rounded   { border-radius: 22px; overflow: hidden; }
+  .icon.mask-squircle  { border-radius: 27%; overflow: hidden; }
+  .safe::after { content: ""; position: absolute; left: 50%; top: 50%;
+    width: 58.7px; height: 58.7px; transform: translate(-50%,-50%);
+    border: 1px dashed rgba(255,0,90,.85); border-radius: 50%; z-index: 2; }
+  .mini { text-align: center; font-size: 11px; color: #5F6368; }
+  .desktop { width: 100%; height: 150px; border-radius: 10px; position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #74A8E8 0%, #9F7BE0 55%, #E9A0B4 100%);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; margin-bottom: 12px; }
+  .desktop .others { position: absolute; top: 10px; left: 10px; display: flex; gap: 12px; opacity: .55; }
+  .desktop .others i { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,.85); display: block; }
+  .desktop .appcell { text-align: center; }
+  .desktop .appcell .icon { width: 52px; height: 52px; }
+  .desktop .appcell .icon.mask-rounded { border-radius: 12px; }
+  .desktop .appcell span { font-size: 10px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); display: block; margin-top: 3px; }
+  textarea { width: 100%; height: 44px; border: 1px solid #DDD; border-radius: 8px;
+    padding: 6px 8px; font: 12px/1.4 inherit; resize: vertical; }
+  .pick { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; }
+  #result { margin-top: 18px; display: none; }
+  #result textarea { height: 90px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>应用图标候选 — Luna 相册</h1>
+  <label><input type="checkbox" id="safe-toggle"> 安全区叠加（66/108 圆）</label>
+  <label>预览 mask
+    <select id="mask-sel">
+      <option value="">无（原始 108 画布）</option>
+      <option value="mask-circle" selected>圆形</option>
+      <option value="mask-rounded">圆角方</option>
+      <option value="mask-squircle">方圆（Pixel 风）</option>
+    </select></label>
+  <button id="export">导出选择</button>
+</header>
+<div id="grid"></div>
+<div id="result"><h2 style="font-size:15px;margin-bottom:8px;">选择结果（回填 requirement.md）</h2>
+  <textarea id="result-json" readonly></textarea></div>
+
+<script>
+var APP_NAME = "Luna 相册";
+var CANDIDATES = [
+  { id: "candidate-1-stack", name: "照片堆叠", note: "深空黑蓝渐变底 + 三张叠放照片卡（青色描边 + 灰阶照片图形 + 橙色角标点）——相册堆叠核心概念（推荐）",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1220"/><stop offset="1" stop-color="#152238"/></linearGradient></defs><rect x="0" y="0" width="108" height="108" fill="url(#g1)"/><g transform="rotate(-8 54 54)"><rect x="28" y="40" width="38" height="30" rx="4" fill="#1C2C44" stroke="#38516E" stroke-width="2"/></g><g transform="rotate(-3 54 54)"><rect x="31" y="37" width="38" height="30" rx="4" fill="#22334D" stroke="#4A6886" stroke-width="2"/></g><rect x="34" y="34" width="40" height="32" rx="4" fill="#152238" stroke="#22D3EE" stroke-width="3"/><circle cx="44" cy="42.5" r="2.6" fill="#22D3EE"/><path d="M37 62 L46 52.5 L52 58 L57 53.5 L65 62" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linejoin="round"/><circle cx="66" cy="42" r="4.5" fill="#FF6B3D"/></svg>' },
+  { id: "candidate-2-download", name: "相册下载", note: "照片框 + 顶部下落箭头入框，导入语义直白",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1E3D"/><stop offset="1" stop-color="#1B2F5C"/></linearGradient></defs><rect x="0" y="0" width="108" height="108" fill="url(#g2)"/><rect x="30" y="42" width="48" height="34" rx="5" fill="none" stroke="#22D3EE" stroke-width="4"/><circle cx="41" cy="52" r="3" fill="#22D3EE"/><path d="M34 70 L44 59 L50 65 L55 60 L64 70" fill="none" stroke="#22D3EE" stroke-width="3.5" stroke-linejoin="round"/><line x1="54" y1="26" x2="54" y2="36" stroke="#FDE68A" stroke-width="4.5" stroke-linecap="round"/><path d="M47.5 32 L54 38.5 L60.5 32" fill="none" stroke="#FDE68A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="44" r="4.5" fill="#FF6B3D"/></svg>' },
+  { id: "candidate-3-moonframe", name: "月相相册", note: "Luna=月：白月牙嵌在照片框内，品牌呼应",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="108" height="108" fill="#101826"/><rect x="30" y="34" width="48" height="40" rx="5" fill="#1C2C44" stroke="#22D3EE" stroke-width="3.5"/><path d="M57 42 A12.5 12.5 0 1 0 57 66 A10.2 10.2 0 1 1 57 42 Z" fill="#F4F7FB"/><circle cx="63" cy="46" r="1.6" fill="#F4F7FB" opacity=".9"/><circle cx="66.5" cy="51" r="1.2" fill="#F4F7FB" opacity=".7"/><circle cx="69" cy="66" r="4" fill="#FF6B3D"/></svg>' },
+  { id: "candidate-4-grid", name: "相册格", note: "2×2 媒体格，一格点亮成青色 + 橙色星点——网格 UI 的图标化",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1220"/><stop offset="1" stop-color="#152238"/></linearGradient></defs><rect x="0" y="0" width="108" height="108" fill="url(#g4)"/><rect x="34" y="34" width="17.5" height="17.5" rx="3.5" fill="#1C2C44" stroke="#38516E" stroke-width="2.5"/><rect x="56.5" y="34" width="17.5" height="17.5" rx="3.5" fill="#1C2C44" stroke="#38516E" stroke-width="2.5"/><rect x="34" y="56.5" width="17.5" height="17.5" rx="3.5" fill="#1C2C44" stroke="#38516E" stroke-width="2.5"/><rect x="56.5" y="56.5" width="17.5" height="17.5" rx="3.5" fill="rgba(34,211,238,.18)" stroke="#22D3EE" stroke-width="3"/><circle cx="65.2" cy="65.2" r="3.2" fill="#22D3EE"/><circle cx="76" cy="36" r="4.5" fill="#FF6B3D"/></svg>' },
+  { id: "candidate-5-film", name: "胶片带", note: "横向胶片条 + 两个片窗，摄影媒体质感",
+    svg: '<svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1E3D"/><stop offset="1" stop-color="#1B2F5C"/></linearGradient></defs><rect x="0" y="0" width="108" height="108" fill="url(#g5)"/><rect x="27" y="36" width="54" height="36" rx="5" fill="#152238" stroke="#22D3EE" stroke-width="3.5"/><rect x="33" y="42" width="17" height="24" rx="2.5" fill="#22D3EE" opacity=".85"/><rect x="58" y="42" width="17" height="24" rx="2.5" fill="#22D3EE" opacity=".45"/><circle cx="74" cy="42" r="4.5" fill="#FF6B3D"/></svg>' }
+];
+
+(function () {
+  var grid = document.getElementById("grid");
+  CANDIDATES.forEach(function (c) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<h2>' + c.id + ' · ' + c.name + '</h2>' +
+      '<div class="desktop"><div class="others"><i></i><i></i><i></i></div>' +
+      '<div class="appcell"><div class="icon mask-rounded app">' + c.svg + '</div><span>' + APP_NAME + '</span></div></div>' +
+      '<div class="row">' +
+        '<div class="mini"><div class="icon mask-cand">' + c.svg + '</div>原始 108</div>' +
+        '<div class="mini"><div class="icon mask-circle big">' + c.svg + '</div>圆形</div>' +
+        '<div class="mini"><div class="icon mask-squircle big">' + c.svg + '</div>方圆</div>' +
+      '</div>' +
+      '<div class="mini" style="text-align:left;color:#5F6368;">' + (c.note || '') + '</div>' +
+      '<div class="pick"><input type="radio" name="pick" id="r-' + c.id + '" value="' + c.id + '">' +
+      '<label for="r-' + c.id + '">选这个</label></div>' +
+      '<textarea placeholder="微调备注（配色/圆角/留白…）" data-note="' + c.id + '"></textarea>';
+    grid.appendChild(card);
+  });
+
+  function eachIcon(fn) {
+    document.querySelectorAll(".mask-cand, .app").forEach(fn);
+  }
+  function applyMask() {
+    var m = document.getElementById("mask-sel").value;
+    eachIcon(function (el) {
+      el.classList.remove("mask-circle", "mask-rounded", "mask-squircle");
+      if (m) el.classList.add(m);
+    });
+  }
+  document.getElementById("mask-sel").onchange = applyMask;
+  applyMask();
+  document.getElementById("safe-toggle").onchange = function () {
+    document.querySelectorAll(".icon").forEach(function (el) {
+      el.classList.toggle("safe", this.checked);
+    }, this);
+  };
+  document.getElementById("export").onclick = function () {
+    var sel = document.querySelector('input[name="pick"]:checked');
+    if (!sel) { alert("请先选择一个候选"); return; }
+    var notes = document.querySelector('[data-note="' + sel.value + '"]').value;
+    var out = JSON.stringify({ selected: sel.value, notes: notes,
+      candidates_total: CANDIDATES.length, date: new Date().toISOString().slice(0, 10) }, null, 2);
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result-json").value = out;
+    if (navigator.clipboard) navigator.clipboard.writeText(out).catch(function () {});
+    document.querySelectorAll(".card").forEach(function (c) {
+      c.classList.toggle("sel", c.querySelector('input[value="' + sel.value + '"]') != null);
+    });
+  };
+})();
+</script>
+</body>
+</html>
