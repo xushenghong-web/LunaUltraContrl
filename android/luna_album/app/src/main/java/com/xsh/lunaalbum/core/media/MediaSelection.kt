@@ -22,4 +22,24 @@ object MediaSelection {
             it.day == anchor.day && it.status == DownloadStatus.Undownloaded
         }.map { it.id }.toSet()
     }
+
+    /**
+     * FR-015 drag-range selection: applies [addMode] across every index from
+     * [anchorIndex] to [currentIndex] (inclusive) on top of [baseSelected].
+     * Sweeping back toward [anchorIndex] automatically restores items outside
+     * the shrunk range to their pre-gesture selection state.
+     */
+    fun applyDragRange(
+        files: List<CameraFile>,
+        baseSelected: Set<String>,
+        anchorIndex: Int,
+        currentIndex: Int,
+        addMode: Boolean,
+    ): Set<String> {
+        if (files.isEmpty()) return baseSelected
+        val from = minOf(anchorIndex, currentIndex).coerceIn(0, files.lastIndex)
+        val to = maxOf(anchorIndex, currentIndex).coerceIn(0, files.lastIndex)
+        val sweptIds = files.subList(from, to + 1).map { it.id }
+        return if (addMode) baseSelected + sweptIds else baseSelected - sweptIds.toSet()
+    }
 }

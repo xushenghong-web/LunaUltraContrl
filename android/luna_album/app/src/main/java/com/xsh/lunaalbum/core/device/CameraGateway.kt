@@ -28,6 +28,12 @@ interface CameraGateway {
      */
     suspend fun fileList(): Result<List<CameraFile>>
 
+    /**
+     * FR-006 raw thumbnail payload via cmd 11 (`extra_type = 2`, 40-byte header
+     * + NV12). Fails when disconnected or unsupported.
+     */
+    suspend fun fileThumbnail(uri: String): Result<ByteArray>
+
     fun shutdown()
 }
 

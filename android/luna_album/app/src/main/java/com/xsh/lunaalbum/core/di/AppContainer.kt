@@ -45,12 +45,12 @@ class AppContainer(
         }
     }
 
-    /** Media layer twin of the gateway: mock script vs nginx index + MediaStore. */
+    /** Media layer twin of the gateway: mock script vs cmd38/HTTP + MediaStore. */
     val mediaMediator: MediaMediator by lazy {
         if (mockMode) {
             MockMediaMediator(appScope)
         } else {
-            RealMediaMediator(app, gateway, appScope, Dispatchers.IO)
+            RealMediaMediator(app, gateway, settingsStore, appScope, Dispatchers.IO)
         }
     }
 

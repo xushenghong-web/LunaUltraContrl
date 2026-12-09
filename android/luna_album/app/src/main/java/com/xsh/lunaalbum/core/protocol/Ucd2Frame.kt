@@ -28,8 +28,8 @@ object Ucd2 {
     /** Scheme-3 envelope extension bytes following the 12-byte outer header. */
     val EXT_SCHEME3: ByteArray = byteArrayOf(0x40.toByte(), 0x1d, 0x03)
 
-    /** Max frame the reassembler accepts; camera frames are far below this. */
-    const val MAX_FRAME_SIZE = 1024 * 1024
+    /** Max frame the reassembler accepts (NV12 thumbnails can reach ~2.76 MB for 1920x960 pano). */
+    const val MAX_FRAME_SIZE = 4 * 1024 * 1024
 
     /** Inner header size (code u16 + content type u8 + identifier u32 + reserved u16). */
     const val MESSAGE_HEADER_OVERHEAD = 9

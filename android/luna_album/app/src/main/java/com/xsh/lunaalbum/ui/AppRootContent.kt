@@ -1,5 +1,6 @@
 // Kotlin guideline compliant (android-kotlin-standard)
 package com.xsh.lunaalbum.ui
+import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,11 +50,14 @@ import com.xsh.lunaalbum.R
 import com.xsh.lunaalbum.core.device.CameraNotice
 import com.xsh.lunaalbum.core.di.AppContainer
 import com.xsh.lunaalbum.core.log.L
+import com.xsh.lunaalbum.core.media.CameraFile
 import com.xsh.lunaalbum.core.media.MediaNotice
 import com.xsh.lunaalbum.core.ui.TestTags
 import com.xsh.lunaalbum.feature.album.AlbumScreen
 import com.xsh.lunaalbum.feature.album.AlbumUiState
 import com.xsh.lunaalbum.feature.album.AlbumViewModel
+import com.xsh.lunaalbum.feature.preview.PreviewCallbacks
+import com.xsh.lunaalbum.feature.preview.PreviewScreen
 import com.xsh.lunaalbum.feature.settings.SettingsScreen
 import com.xsh.lunaalbum.feature.settings.SettingsUiState
 import com.xsh.lunaalbum.feature.settings.SettingsViewModel
@@ -88,22 +92,26 @@ fun AppRootContent(
     val albumState by albumViewModel.uiState.collectAsStateWithLifecycle()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(TAB_ALBUM) }
-    val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
+    val inPreview = selectedTab == TAB_ALBUM &&
+        albumState.previewIndex != null &&
+        albumState.catalog.files.isNotEmpty()
 
-    LaunchedEffect(selectedTab) {
-        L.breadcrumb("page ${if (selectedTab == TAB_ALBUM) "P1" else "P2"}")
+    LaunchedEffect(selectedTab, inPreview) {
+        L.breadcrumb("page ${if (inPreview) "P3" else if (selectedTab == TAB_ALBUM) "P1" else "P2"}")
     }
-
     SnackbarNotices(container = container, snackbar = snackbar)
 
     Box(modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-        ) {
-            Box(Modifier.weight(WEIGHT_FILL)) {
+        if (inPreview) {
+            PreviewScreen(
+                files = albumState.catalog.files,
+                initialIndex = albumState.previewIndex ?: 0,
+                isMock = container.mockMode,
+                callbacks = previewCallbacksOf(albumViewModel),
+            )
+        } else {
+            DualTabLayout(selectedTab = selectedTab, onSelectTab = { selectedTab = it }) {
                 TabHost(
                     selectedTab = selectedTab,
                     albumState = albumState,
@@ -115,20 +123,53 @@ fun AppRootContent(
                     onStrategyToggle = albumViewModel::onStrategyToggle,
                     onSelectAll = albumViewModel::onSelectAll,
                     onTileTap = albumViewModel::onTileTap,
-                    onTileLongPress = albumViewModel::onTileLongPress,
-                    onDragOver = albumViewModel::onDragOver,
+                    onDragSelectStart = albumViewModel::onDragSelectStart,
+                    onDragSelectMove = albumViewModel::onDragSelectMove,
+                    onDragSelectEnd = albumViewModel::onDragSelectEnd,
                     onDownload = albumViewModel::onDownload,
                     onDeleteConfirm = albumViewModel::onDeleteConfirm,
+                    peekThumb = albumViewModel::peekThumbnail,
+                    loadThumb = albumViewModel::loadThumbnail,
                     onPickPath = settingsViewModel::onPickPath,
                     onPickStrategy = settingsViewModel::onPickStrategy,
                 )
             }
-            TabBar(
-                selected = selectedTab,
-                onSelect = { tab: Int -> selectedTab = tab },
-            )
         }
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+private fun previewCallbacksOf(albumViewModel: AlbumViewModel): PreviewCallbacks = PreviewCallbacks(
+    peekThumb = albumViewModel::peekThumbnail,
+    loadThumb = albumViewModel::loadThumbnail,
+    resolveLocalUri = albumViewModel::resolveLocalMediaUri,
+    onBack = {
+        L.breadcrumb("btn_preview_back click")
+        albumViewModel.onPreviewClose()
+    },
+    onDownload = { file ->
+        L.breadcrumb("btn_preview_download click")
+        albumViewModel.onDownloadSingle(file)
+    },
+    onDelete = { file ->
+        L.breadcrumb("btn_preview_delete click")
+        albumViewModel.onDeleteSingle(file)
+    },
+)
+
+@Composable
+private fun DualTabLayout(
+    selectedTab: Int,
+    onSelectTab: (Int) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        Box(Modifier.weight(WEIGHT_FILL)) { content() }
+        TabBar(selected = selectedTab, onSelect = onSelectTab)
     }
 }
 
@@ -150,6 +191,8 @@ private fun SnackbarNotices(container: AppContainer, snackbar: SnackbarHostState
                     snackbar.showSnackbar(context.getString(R.string.toast_saved_to_gallery))
                 MediaNotice.Deleted ->
                     snackbar.showSnackbar(context.getString(R.string.toast_deleted))
+                is MediaNotice.DownloadFailed ->
+                    snackbar.showSnackbar(context.getString(R.string.toast_download_failed, notice.detail))
             }
         }
     }
@@ -169,10 +212,13 @@ private fun TabHost(
     onStrategyToggle: () -> Unit,
     onSelectAll: () -> Unit,
     onTileTap: (String) -> Unit,
-    onTileLongPress: (String) -> Unit,
-    onDragOver: (Collection<String>, Boolean) -> Unit,
+    onDragSelectStart: (Int) -> Unit,
+    onDragSelectMove: (Int) -> Unit,
+    onDragSelectEnd: () -> Unit,
     onDownload: () -> Unit,
     onDeleteConfirm: () -> Unit,
+    peekThumb: (String) -> Bitmap?,
+    loadThumb: suspend (CameraFile) -> Bitmap?,
     onPickPath: (String) -> Unit,
     onPickStrategy: (String) -> Unit,
 ) {
@@ -186,10 +232,13 @@ private fun TabHost(
             onStrategyToggle = { L.breadcrumb("btn_strategy click"); onStrategyToggle() },
             onSelectAll = { L.breadcrumb("btn_select_all click"); onSelectAll() },
             onTileTap = { id: String -> L.breadcrumb("tile_$id click"); onTileTap(id) },
-            onTileLongPress = { id: String -> L.breadcrumb("tile_$id long"); onTileLongPress(id) },
-            onDragOver = onDragOver,
+            onDragSelectStart = onDragSelectStart,
+            onDragSelectMove = onDragSelectMove,
+            onDragSelectEnd = onDragSelectEnd,
             onDownload = { L.breadcrumb("btn_download click"); onDownload() },
             onDeleteConfirm = { L.breadcrumb("dlg_delete_ok click"); onDeleteConfirm() },
+            peekThumb = peekThumb,
+            loadThumb = loadThumb,
         )
         else -> SettingsScreen(
             state = settingsState,

@@ -1,5 +1,7 @@
 // Kotlin guideline compliant (android-kotlin-standard)
 package com.xsh.lunaalbum.feature.album
+import android.graphics.Bitmap
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.xsh.lunaalbum.core.device.AppPhase
@@ -37,6 +39,7 @@ data class AlbumUiState(
     val selected: Set<String> = emptySet(),
     val storageSd: Boolean = false,
     val strategyRaw: Boolean = true,
+    val previewIndex: Int? = null,
 ) {
     /** UI-SPEC vars.select_label / storage_label / strategy_label. */
     val selectLabelOn: Boolean get() = selectMode
@@ -60,6 +63,8 @@ class AlbumViewModel(
         ToolsState(strategyRaw = settingsStore.downloadStrategy == SettingsStore.STRATEGY_RAW),
     )
 
+    private var dragSession: DragSession? = null
+
     val uiState: StateFlow<AlbumUiState> =
         combine(
             combine(gateway.phase, gateway.steps, gateway.control) { phase, steps, control ->
@@ -79,6 +84,7 @@ class AlbumViewModel(
                 selected = mediaSnapshot.tools.selected,
                 storageSd = mediaSnapshot.tools.storageSd,
                 strategyRaw = mediaSnapshot.tools.strategyRaw,
+                previewIndex = mediaSnapshot.tools.previewIndex,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIBE_STOP_MS), AlbumUiState())
 
@@ -106,47 +112,88 @@ class AlbumViewModel(
         tools.update { it.copy(selectMode = !it.selectMode, selected = emptySet()) }
     }
 
-    /** FR-015 long-press on a tile: enter selection and select it. */
-    fun onTileLongPress(fileId: String) {
-        tools.update {
-            if (it.selectMode) {
-                L.d(TAG, "long-press $fileId (already in select mode, selected=${it.selected.size})")
-                it
-            } else {
-                L.d(TAG, "long-press $fileId -> enter selection")
-                it.copy(selectMode = true, selected = setOf(fileId), selectEnteredAtMs = nowMs())
-            }
+    /**
+     * FR-015 long-press drag start: captures pre-gesture selection and anchor
+     * index so subsequent XY drags select/deselect the continuous range
+     * `[anchor..current]` and sweeping back automatically unselects.
+     */
+    fun onDragSelectStart(anchorIndex: Int) {
+        val files = uiState.value.catalog.files
+        val file = files.getOrNull(anchorIndex) ?: return
+        L.breadcrumb("tile_${file.id} long")
+        tools.update { current ->
+            val base = if (current.selectMode) current.selected else emptySet()
+            val addMode = file.id !in base
+            dragSession = DragSession(
+                anchorIndex = anchorIndex,
+                baseSelected = base,
+                addMode = addMode,
+                lastIndex = anchorIndex,
+            )
+            L.d(TAG, "drag-select start idx=$anchorIndex id=${file.id} addMode=$addMode base=${base.size}")
+            val next = MediaSelection.applyDragRange(files, base, anchorIndex, anchorIndex, addMode)
+            current.copy(selectMode = true, selected = next, selectEnteredAtMs = nowMs())
         }
     }
 
+    /** FR-015 drag move: updates the continuous range from anchor to [currentIndex]. */
+    fun onDragSelectMove(currentIndex: Int) {
+        val session = dragSession
+        val files = uiState.value.catalog.files
+        if (session == null || currentIndex == session.lastIndex || currentIndex !in files.indices) return
+        dragSession = session.copy(lastIndex = currentIndex)
+        val next = MediaSelection.applyDragRange(
+            files = files,
+            baseSelected = session.baseSelected,
+            anchorIndex = session.anchorIndex,
+            currentIndex = currentIndex,
+            addMode = session.addMode,
+        )
+        tools.update { it.copy(selectMode = true, selected = next) }
+    }
+
+    /** FR-015 drag end/cancel: closes the drag session and arms a brief tap guard. */
+    fun onDragSelectEnd() {
+        val ended = dragSession ?: return
+        dragSession = null
+        L.d(TAG, "drag-select end anchor=${ended.anchorIndex} last=${ended.lastIndex}")
+        tools.update { it.copy(selectEnteredAtMs = nowMs()) }
+    }
+
     /**
-     * FR-015 tap: toggle the check in select mode. Taps landing within
-     * [DEBOUNCE_MS] of entering selection are the long-press gesture's own
-     * release (the tile's clickable re-enables mid-gesture and fires a
-     * spurious click) — ignored.
+     * FR-011 / FR-015 tap:
+     * - Outside select mode: opens P3 full-screen preview at the tapped item.
+     * - In select mode: toggles selection (ignoring spurious taps within
+     *   [DEBOUNCE_MS] of a long-press release).
      */
     fun onTileTap(fileId: String) {
+        if (dragSession != null) return
+        val files = uiState.value.catalog.files
         tools.update {
-            if (!it.selectMode) return@update it
-            val gap = nowMs() - it.selectEnteredAtMs
-            if (gap < DEBOUNCE_MS) {
-                L.d(TAG, "tap $fileId ignored (spurious release, gap=${gap}ms)")
-                return@update it
+            if (!it.selectMode) {
+                val index = files.indexOfFirst { f -> f.id == fileId }
+                if (index >= 0) {
+                    L.d(TAG, "tap $fileId -> open P3 preview idx=$index")
+                    it.copy(previewIndex = index)
+                } else {
+                    it
+                }
+            } else {
+                val gap = nowMs() - it.selectEnteredAtMs
+                if (gap < DEBOUNCE_MS) {
+                    L.d(TAG, "tap $fileId ignored (spurious release, gap=${gap}ms)")
+                    it
+                } else {
+                    L.d(TAG, "tap $fileId toggle (gap=${gap}ms)")
+                    it.copy(selected = if (fileId in it.selected) it.selected - fileId else it.selected + fileId)
+                }
             }
-            L.d(TAG, "tap $fileId toggle (gap=${gap}ms)")
-            it.copy(selected = if (fileId in it.selected) it.selected - fileId else it.selected + fileId)
         }
     }
 
-    /**
-     * FR-015 drag-select: dragging over tiles applies the mode captured at
-     * drag start (start tile unselected → add; start tile selected → remove).
-     */
-    fun onDragOver(fileIds: Collection<String>, removeMode: Boolean) {
-        tools.update { toolsState ->
-            val next = if (removeMode) toolsState.selected - fileIds else toolsState.selected + fileIds
-            toolsState.copy(selected = next)
-        }
+    /** Closes P3 full-screen preview and returns to P1 grid. */
+    fun onPreviewClose() {
+        tools.update { it.copy(previewIndex = null) }
     }
 
     /** FR-016 one-button semantics: 0 selected → all undownloaded, else same-day. */
@@ -173,9 +220,17 @@ class AlbumViewModel(
         tools.update { it.copy(strategyRaw = !it.strategyRaw) }
     }
 
-    /** FR-007: enqueue the current selection for download. */
+    /** FR-007/FR-009/R1.3: exit select mode, clear checkmarks, and enqueue downloads. */
     fun onDownload() {
-        media.enqueueDownloads(uiState.value.selectedFiles)
+        val files = uiState.value.selectedFiles
+        if (files.isEmpty()) return
+        tools.update { it.copy(selectMode = false, selected = emptySet()) }
+        media.enqueueDownloads(files, preferRaw = tools.value.strategyRaw)
+    }
+
+    /** FR-011 P3 quick download for a single previewed file. */
+    fun onDownloadSingle(file: CameraFile) {
+        media.enqueueDownloads(listOf(file), preferRaw = tools.value.strategyRaw)
     }
 
     /** FR-012 (dialog confirmed upstream): delete the current selection. */
@@ -183,6 +238,20 @@ class AlbumViewModel(
         media.deleteFiles(uiState.value.selectedFiles)
         tools.update { it.copy(selectMode = false, selected = emptySet()) }
     }
+
+    /** FR-011/FR-012 P3 quick delete for the currently previewed file. */
+    fun onDeleteSingle(file: CameraFile) {
+        media.deleteFiles(listOf(file))
+    }
+
+    /** Fast synchronous memory lookup for grid thumbnails (FR-006). */
+    fun peekThumbnail(fileId: String): Bitmap? = media.peekThumbnail(fileId)
+
+    /** Async thumbnail loader (memory → disk → cmd 11 NV12 / HTTP fallback). */
+    suspend fun loadThumbnail(file: CameraFile): Bitmap? = media.loadThumbnail(file)
+
+    /** Resolves local MediaStore URI when already downloaded (FR-011). */
+    suspend fun resolveLocalMediaUri(file: CameraFile): Uri? = media.resolveLocalMediaUri(file)
 
     private fun viewOf(phase: AppPhase, control: ControlState): AlbumView = when (phase) {
         AppPhase.Provisioning -> AlbumView.Connecting
@@ -210,6 +279,14 @@ class AlbumViewModel(
         val selectEnteredAtMs: Long = 0L,
         val storageSd: Boolean = false,
         val strategyRaw: Boolean = true,
+        val previewIndex: Int? = null,
+    )
+
+    private data class DragSession(
+        val anchorIndex: Int,
+        val baseSelected: Set<String>,
+        val addMode: Boolean,
+        val lastIndex: Int,
     )
 
     private fun nowMs(): Long = System.currentTimeMillis()
@@ -218,7 +295,7 @@ class AlbumViewModel(
         const val TAG = "AlbumVM"
         const val SUBSCRIBE_STOP_MS = 5_000L
 
-        /** 长按手势抬起产生的假点击窗口（毫秒）。 */
-        const val DEBOUNCE_MS = 600L
+        /** 长按手势抬起产生的假点击保护窗口（毫秒）。 */
+        const val DEBOUNCE_MS = 180L
     }
 }

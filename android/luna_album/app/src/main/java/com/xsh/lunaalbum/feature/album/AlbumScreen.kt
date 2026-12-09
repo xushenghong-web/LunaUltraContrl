@@ -1,8 +1,8 @@
 // Kotlin guideline compliant (android-kotlin-standard)
 package com.xsh.lunaalbum.feature.album
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,9 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -45,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.xsh.lunaalbum.R
 import com.xsh.lunaalbum.core.device.ControlState
+import com.xsh.lunaalbum.core.media.CameraFile
 import com.xsh.lunaalbum.core.media.ListState
 import com.xsh.lunaalbum.core.ui.TestTags
 import com.xsh.lunaalbum.core.ui.theme.Error
@@ -67,11 +66,14 @@ fun AlbumScreen(
     onStrategyToggle: () -> Unit,
     onSelectAll: () -> Unit,
     onTileTap: (String) -> Unit,
-    onTileLongPress: (String) -> Unit,
-    onDragOver: (Collection<String>, Boolean) -> Unit,
+    onDragSelectStart: (Int) -> Unit,
+    onDragSelectMove: (Int) -> Unit,
+    onDragSelectEnd: () -> Unit,
     onDownload: () -> Unit,
     onDeleteConfirm: () -> Unit,
     modifier: Modifier = Modifier,
+    peekThumb: (String) -> Bitmap? = { null },
+    loadThumb: suspend (CameraFile) -> Bitmap? = { null },
 ) {
     when (state.view) {
         AlbumView.Disconnected, AlbumView.Connecting ->
@@ -85,16 +87,19 @@ fun AlbumScreen(
                 onStrategyToggle = onStrategyToggle,
                 onSelectAll = onSelectAll,
                 onTileTap = onTileTap,
-                onTileLongPress = onTileLongPress,
-                onDragOver = onDragOver,
+                onDragSelectStart = onDragSelectStart,
+                onDragSelectMove = onDragSelectMove,
+                onDragSelectEnd = onDragSelectEnd,
                 onDownload = onDownload,
                 onDeleteConfirm = onDeleteConfirm,
+                peekThumb = peekThumb,
+                loadThumb = loadThumb,
                 modifier = modifier,
             )
     }
 }
 
-/** UI-SPEC lib-area：状态条 + 列表主体 + 传输面板 + 选择条 + 底部工具行。 */
+/** UI-SPEC lib-area：状态条 + 列表主体 + 单行传输条 + 选择条 + 底部工具行。 */
 @Composable
 private fun LibraryArea(
     state: AlbumUiState,
@@ -104,10 +109,13 @@ private fun LibraryArea(
     onStrategyToggle: () -> Unit,
     onSelectAll: () -> Unit,
     onTileTap: (String) -> Unit,
-    onTileLongPress: (String) -> Unit,
-    onDragOver: (Collection<String>, Boolean) -> Unit,
+    onDragSelectStart: (Int) -> Unit,
+    onDragSelectMove: (Int) -> Unit,
+    onDragSelectEnd: () -> Unit,
     onDownload: () -> Unit,
     onDeleteConfirm: () -> Unit,
+    peekThumb: (String) -> Bitmap?,
+    loadThumb: suspend (CameraFile) -> Bitmap?,
     modifier: Modifier = Modifier,
 ) {
     var deleteDialog by remember { mutableStateOf(false) }
@@ -122,7 +130,15 @@ private fun LibraryArea(
             when (state.catalog.state) {
                 ListState.LOADING -> ListHint(stringResource(R.string.list_loading), TestTags.LIST_LOADING)
                 ListState.EMPTY -> ListHint(stringResource(R.string.list_empty), TestTags.LIST_EMPTY)
-                ListState.OK -> MediaGrid(state, onTileTap, onTileLongPress, onDragOver)
+                ListState.OK -> MediaGrid(
+                    state = state,
+                    onTileTap = onTileTap,
+                    onDragSelectStart = onDragSelectStart,
+                    onDragSelectMove = onDragSelectMove,
+                    onDragSelectEnd = onDragSelectEnd,
+                    peekThumb = peekThumb,
+                    loadThumb = loadThumb,
+                )
             }
         }
         TransferPanel(state.transfers)
@@ -201,71 +217,52 @@ private fun ListHint(text: String, tag: String) {
     )
 }
 
-/**
- * 磁贴网格 + 长按起拖的连续选择（FR-015）。长按手势只由网格级
- * detectDragGesturesAfterLongPress 承接（避免与磁贴 clickable 竞争）：
- * 起拖 = 进入选择并选中该磁贴；起拖磁贴已选 → 拖动为去选，否则为加选。
- */
+/** 磁贴网格 + 长按起拖的连续选择（FR-015，手势由 [rememberDragSelectModifier] 承接）。 */
 @Composable
 private fun MediaGrid(
     state: AlbumUiState,
     onTileTap: (String) -> Unit,
-    onTileLongPress: (String) -> Unit,
-    onDragOver: (Collection<String>, Boolean) -> Unit,
+    onDragSelectStart: (Int) -> Unit,
+    onDragSelectMove: (Int) -> Unit,
+    onDragSelectEnd: () -> Unit,
+    peekThumb: (String) -> Bitmap?,
+    loadThumb: suspend (CameraFile) -> Bitmap?,
 ) {
     val gridState: LazyGridState = rememberLazyGridState()
+    val dragModifier = rememberDragSelectModifier(
+        gridState = gridState,
+        gridPadding = GRID_PADDING,
+        gridGap = GRID_GAP,
+        callbacks = DragSelectModifier.Callbacks(
+            onStart = onDragSelectStart,
+            onMove = onDragSelectMove,
+            onEnd = onDragSelectEnd,
+        ),
+    )
     LazyVerticalGrid(
         columns = GridCells.Fixed(GRID_COLUMNS),
         state = gridState,
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(GRID_PADDING),
+        horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
+        verticalArrangement = Arrangement.spacedBy(GRID_GAP),
         modifier = Modifier
             .fillMaxSize()
             .testTag(TestTags.MEDIA_GRID)
-            .pointerInput(state.selectMode) {
-                var removeMode = false
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { position ->
-                        val fileId = fileIdAt(gridState, position)
-                        if (fileId != null) {
-                            removeMode = fileId in state.selected
-                            onTileLongPress(fileId)
-                            onDragOver(listOf(fileId), removeMode)
-                        }
-                    },
-                    onDrag = { change, _ ->
-                        val hit = fileIdsAt(gridState, change.position)
-                        if (hit.isNotEmpty()) onDragOver(hit, removeMode)
-                    },
-                )
-            },
+            .then(dragModifier),
     ) {
         items(state.catalog.files, key = { it.id }) { file ->
             MediaTile(
                 file = file,
                 selected = file.id in state.selected,
                 selectMode = state.selectMode,
+                isDownloadBusy = state.transfers.isDownloading,
+                peekThumb = peekThumb,
+                loadThumb = loadThumb,
                 onClick = { onTileTap(file.id) },
             )
         }
     }
 }
-
-/** 拖动命中的磁贴 id（可见项矩形含触点）。 */
-private fun fileIdsAt(gridState: LazyGridState, position: Offset): List<String> =
-    gridState.layoutInfo.visibleItemsInfo
-        .filter { info ->
-            val x = info.offset.x
-            val y = info.offset.y
-            val inX = position.x >= x && position.x < x + info.size.width
-            val inY = position.y >= y && position.y < y + info.size.height
-            inX && inY
-        }
-        .mapNotNull { info -> info.key as? String }
-
-private fun fileIdAt(gridState: LazyGridState, position: Offset): String? =
-    fileIdsAt(gridState, position).firstOrNull()
 
 /** UI-SPEC sel-bar：已选 N 项 + 全选/选同天 + 删除 + 下载。 */
 @Composable
@@ -425,8 +422,8 @@ private fun AlbumConnectedPreview() {
         AlbumScreen(
             state = AlbumUiState(view = AlbumView.Connected, catalog = previewCatalog()),
             onConnect = {}, onReconnect = {}, onSelectToggle = {}, onStorageToggle = {},
-            onStrategyToggle = {}, onSelectAll = {}, onTileTap = {}, onTileLongPress = {},
-            onDragOver = { _, _ -> }, onDownload = {}, onDeleteConfirm = {},
+            onStrategyToggle = {}, onSelectAll = {}, onTileTap = {}, onDragSelectStart = {},
+            onDragSelectMove = {}, onDragSelectEnd = {}, onDownload = {}, onDeleteConfirm = {},
         )
     }
 }
@@ -439,8 +436,8 @@ private fun AlbumOfflinePreview() {
         AlbumScreen(
             state = AlbumUiState(view = AlbumView.Offline, control = ControlState(offline = true)),
             onConnect = {}, onReconnect = {}, onSelectToggle = {}, onStorageToggle = {},
-            onStrategyToggle = {}, onSelectAll = {}, onTileTap = {}, onTileLongPress = {},
-            onDragOver = { _, _ -> }, onDownload = {}, onDeleteConfirm = {},
+            onStrategyToggle = {}, onSelectAll = {}, onTileTap = {}, onDragSelectStart = {},
+            onDragSelectMove = {}, onDragSelectEnd = {}, onDownload = {}, onDeleteConfirm = {},
         )
     }
 }
@@ -454,5 +451,7 @@ private fun previewCatalog(): com.xsh.lunaalbum.core.media.MediaCatalogState =
 private const val WEIGHT_FILL = 1f
 private const val GRID_COLUMNS = 3
 private const val CHIP_RADIUS_PERCENT = 50
+private val GRID_PADDING = 16.dp
+private val GRID_GAP = 8.dp
 private val CHIP_HEIGHT = 50.dp
 private val WIDTH_HAIRLINE = 1.dp

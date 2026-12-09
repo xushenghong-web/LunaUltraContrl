@@ -37,6 +37,52 @@ class MediaSelectionTest {
         assertTrue(MediaSelection.selectSameDay(files, anchorId = "nope").isEmpty())
     }
 
+    @Test
+    fun `FR-015 长按滑动正向与反向连续选择且回滑自动取消`() {
+        // 起拖 0 → 滑到 3：连续选中 0..3
+        val forward = MediaSelection.applyDragRange(
+            files = files,
+            baseSelected = emptySet(),
+            anchorIndex = 0,
+            currentIndex = 3,
+            addMode = true,
+        )
+        assertEquals(setOf("v1", "p1", "v2", "p2"), forward)
+
+        // 手指回滑到 1：2、3 自动取消，仅保留 0..1
+        val shrunk = MediaSelection.applyDragRange(
+            files = files,
+            baseSelected = emptySet(),
+            anchorIndex = 0,
+            currentIndex = 1,
+            addMode = true,
+        )
+        assertEquals(setOf("v1", "p1"), shrunk)
+
+        // 从 4 反向滑到 2：选中 2..4
+        val backward = MediaSelection.applyDragRange(
+            files = files,
+            baseSelected = emptySet(),
+            anchorIndex = 4,
+            currentIndex = 2,
+            addMode = true,
+        )
+        assertEquals(setOf("v2", "p2", "v3"), backward)
+    }
+
+    @Test
+    fun `FR-015 已选磁贴起拖滑动为连续去选且保留区间外已选`() {
+        val base = setOf("v1", "p1", "v2", "p2", "v3")
+        val removed = MediaSelection.applyDragRange(
+            files = files,
+            baseSelected = base,
+            anchorIndex = 3,
+            currentIndex = 1,
+            addMode = false,
+        )
+        assertEquals(setOf("v1", "v3"), removed)
+    }
+
     private fun file(id: String, day: String, undownloaded: Boolean) = CameraFile(
         id = id,
         kind = MediaKind.VIDEO,

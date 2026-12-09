@@ -9,7 +9,6 @@ import com.xsh.lunaalbum.core.protocol.DeviceInfo
 import com.xsh.lunaalbum.core.protocol.Frame
 import com.xsh.lunaalbum.core.protocol.Luna
 import com.xsh.lunaalbum.core.protocol.MalformedProtoException
-import com.xsh.lunaalbum.core.protocol.Proto
 import com.xsh.lunaalbum.core.protocol.Reassembler
 import com.xsh.lunaalbum.core.protocol.Ucd2
 import com.xsh.lunaalbum.core.protocol.Ucd2Message
@@ -46,7 +45,6 @@ class CameraSession(
     private val transport: TcpTransport,
     private val io: CoroutineDispatcher,
     @Volatile private var callbacks: Callbacks = Callbacks(),
-    private val filesDir: java.io.File? = null,
 ) {
     /** Session phases reported during [runOnce]; Connected is the steady state. */
     enum class Phase { Connecting, Greeting, Authorizing, EnteringMedia, Connected }
@@ -110,22 +108,6 @@ class CameraSession(
         transport.send(downloaderAuth1)
         transport.send(downloaderAuth2)
         L.i(TAG, "downloader-auth frames sent (link holder)")
-        val httpProbe = scope.launch(io) {
-            delay(PROBE_DELAY_MS)
-            // allow-runcatching: 探针内为阻塞式网络 IO（无挂起点），失败仅记日志
-            runCatching {
-                val connection = java.net.URL(INDEX_URL).openConnection() as java.net.HttpURLConnection
-                connection.connectTimeout = PROBE_TIMEOUT_MS
-                connection.readTimeout = PROBE_TIMEOUT_MS
-                connection.setRequestProperty("User-Agent", "LunaAlbum/1.0")
-                L.i(TAG, "HTTP probe: response ${connection.responseCode}")
-                if (connection.responseCode == 200) {
-                    val text = connection.inputStream.bufferedReader().use { it.readText() }
-                    L.i(TAG, "HTTP index ${text.length}B: ${text.take(160)}")
-                }
-            }.onFailure { L.w(TAG, "HTTP probe failed: ${it.message}") }
-        }
-        jobs = listOf(receiveJob, httpProbe)
         try {
             callbacks.onPhase(Phase.Authorizing)
             val info = Luna.parseDeviceReply(
@@ -149,7 +131,6 @@ class CameraSession(
             connected = true
             callbacks.onPhase(Phase.Connected)
             callbacks.onConnected(info)
-            scope.launch(io) { probeMediaCommands() }
             holdOpen()
             throw IOException("session stopped")
         } finally {
@@ -161,69 +142,22 @@ class CameraSession(
     }
 
     /**
-     * Stage 3 field calibration (cmd 13/38 bodies): the nginx autoindex is
-     * off on fw 1.2.7 (403 on every directory), so the file list must come
-     * from UCD2. Semantics are documented (media type 2/3/6, limit
-     * INT32_MAX, location 2/3) but field numbers are not — send candidates
-     * and hex-dump whatever the camera answers.
-     */
-    internal suspend fun probeMediaCommands() {
-        val intMax = 2_147_483_647
-        val candidates: List<Pair<String, Pair<Int, ByteArray>>> = listOf(
-            Pair("13/empty", Pair(13, ByteArray(0))),
-            Pair("13/f1=2", Pair(13, Proto.integer(1, 2))),
-            Pair("13/f1=2,f2=MAX,f3=2", Pair(13, Proto.integer(1, 2) + Proto.integer(2, intMax) + Proto.integer(3, 2))),
-            Pair("13/f2=MAX", Pair(13, Proto.integer(2, intMax))),
-            Pair("38/empty", Pair(38, ByteArray(0))),
-            Pair("38/f1=2", Pair(38, Proto.integer(1, 2))),
-        )
-        for ((label, command) in candidates) {
-            val (code, body) = command
-            val reply = try {
-                probeRequest(code, body)
-            } catch (error: IOException) {
-                L.w(TAG, "probe $label: ${error.message}")
-                continue
-            }
-            L.i(TAG, "probe $label -> code=${reply.code} body=${reply.body.size}B")
-            L.i(TAG, "probe $label hex: ${reply.body.toHexPreview()}")
-            if (reply.body.size > 1_000) {
-                // 一次性校准落盘：adb exec-out run-as com.xsh.lunaalbum cat files/calib_cmd38.bin
-                // allow-runcatching: writeBytes 无挂起点，失败仅记日志
-                runCatching {
-                    val out = java.io.File(checkNotNull(filesDir) { "no dump dir" }, "calib_cmd38.bin")
-                    out.writeBytes(reply.body)
-                    L.i(TAG, "calibration dump saved: ${out.path} (${reply.body.size}B)")
-                }
-            }
-        }
-    }
-
-    /** Raw request that returns ANY reply code (500 included) for probing. */
-    private suspend fun probeRequest(code: Int, body: ByteArray): Ucd2Message = requestMutex.withLock {
-        val identifier = messageIds.get() % 0x3FFFFFFE + 1
-        messageIds.set(identifier)
-        val sequence = frameSequences.getAndIncrement() and 0xFF
-        val deferred = CompletableDeferred<Ucd2Message>()
-        pending[identifier] = deferred
-        try {
-            transport.send(Ucd2.encodePlainFrame(sequence, code, identifier, body))
-            withTimeout(REQUEST_TIMEOUT_MS) { deferred.await() }
-        } finally {
-            pending.remove(identifier)
-        }
-    }
-
-    private fun ByteArray.toHexPreview(): String =
-        take(240).joinToString(" ") { "%02X".format(it) } + if (size > 240) " …(${size}B)" else ""
-
-    /**
      * FR-004 file list via cmd 38 (empty body — the full metadata list is the
      * reply; nginx autoindex is off on fw 1.2.7). Requires [connected].
      */
     internal suspend fun fileListRaw(): ByteArray {
         require(connected) { "fileListRaw: session not connected" }
         return request(Luna.CMD_GET_FILEINFO_LIST, ByteArray(0)).body
+    }
+
+    /**
+     * FR-006 raw NV12 thumbnail via cmd 11 (`extra_type = 2`; 40-byte header +
+     * NV12 pixels, field-calibrated on fw 1.2.7). Requires [connected].
+     */
+    internal suspend fun fileThumbnailRaw(uri: String): ByteArray {
+        require(connected) { "fileThumbnailRaw: session not connected" }
+        val body = Luna.getFileExtraBody(uri, Luna.EXTRA_TYPE_THUMBNAIL)
+        return request(Luna.CMD_GET_FILE_EXTRA, body).body
     }
 
     /** Sends a UCD2 command and awaits its reply; media commands ride on this. */
@@ -308,14 +242,10 @@ class CameraSession(
 
     private companion object {
         const val TAG = "CameraSession"
-        const val GREETING_TIMEOUT_MS = 8_000L
-        const val REQUEST_TIMEOUT_MS = 8_000L
+        const val REQUEST_TIMEOUT_MS = 12_000L
         const val HEARTBEAT_INTERVAL_MS = 2_000L
         const val HOLD_POLL_MS = 1_000L
         const val AUTH_STATUS_OK = 0L
-        const val INDEX_URL = "http://192.168.42.1/storage_internal/DCIM/Camera01/"
-        const val PROBE_DELAY_MS = 500L
-        const val PROBE_TIMEOUT_MS = 3_000
     }
 }
 

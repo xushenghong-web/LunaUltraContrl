@@ -94,6 +94,11 @@ class RealCameraRepository(
         return suspendRunCatching { Ucd2ListParser.parse(current.fileListRaw()) }
     }
 
+    override suspend fun fileThumbnail(uri: String): Result<ByteArray> {
+        val current = session ?: return Result.failure(IllegalStateException("no session"))
+        return suspendRunCatching { current.fileThumbnailRaw(uri) }
+    }
+
     override fun shutdown() {
         stopped.set(true)
         connectJob?.cancel()
@@ -157,7 +162,7 @@ class RealCameraRepository(
         mutableControl.value = mutableControl.value.copy(firmware = credentials?.firmware.orEmpty())
         while (!stopped.get()) {
             val callbacks = sessionCallbacks()
-            val sessionOnce = CameraSession(identityStore.identity, tcp, io, callbacks, context.filesDir)
+            val sessionOnce = CameraSession(identityStore.identity, tcp, io, callbacks)
             session = sessionOnce
             val outcome = suspendRunCatching { sessionOnce.runOnce(callbacks) }
             outcome.onFailure { error ->

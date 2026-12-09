@@ -81,6 +81,9 @@ class MockCameraRepository(
     /** Mock twin: the UI-SPEC catalog is served instantly (state timing lives in MockMediaMediator). */
     override suspend fun fileList(): Result<List<CameraFile>> = Result.success(specFiles())
 
+    override suspend fun fileThumbnail(uri: String): Result<ByteArray> =
+        Result.failure(UnsupportedOperationException("mock thumbnails are synthesized locally"))
+
     override fun shutdown() = Unit
 
     private companion object {

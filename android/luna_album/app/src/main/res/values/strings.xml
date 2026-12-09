@@ -63,10 +63,28 @@
     <string name="about_version">Luna 相册 1.0.0</string>
     <string name="about_conn">Insta360 Luna Ultra · Wi-Fi 直连</string>
 
+    <!-- P3 全屏素材预览页（R1.4） -->
+    <string name="preview_back">返回</string>
+    <string name="preview_prev">上一项</string>
+    <string name="preview_next">下一项</string>
+    <string name="preview_play">播放</string>
+    <string name="preview_pause">暂停</string>
+    <string name="preview_stream_proxy">720p 代理</string>
+    <string name="preview_stream_raw">相机原片</string>
+    <string name="preview_stream_local_video">本地原片</string>
+    <string name="preview_stream_camera_photo">相机原图</string>
+    <string name="preview_stream_local_photo">本地原图</string>
+    <string name="preview_downloaded">已下载</string>
+    <string name="preview_loading">正在加载…</string>
+    <string name="preview_load_failed">加载失败</string>
+    <string name="preview_index_format">%1$d / %2$d</string>
+    <string name="transfer_all_done">全部传输完成</string>
+
     <!-- 一次性事件 toast -->
     <string name="toast_reconnected">已重连</string>
     <string name="toast_saved_to_gallery">已保存到系统相册</string>
     <string name="toast_deleted">已删除</string>
+    <string name="toast_download_failed">下载失败：%s</string>
 
     <!-- 错误文案（AppError → 用户可见） -->
     <string name="err_ble_scan">未发现相机 BLE 广播：请确认相机已开机且手机蓝牙已开启</string>

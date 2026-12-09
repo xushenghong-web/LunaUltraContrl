@@ -40,10 +40,13 @@ object TestTags {
     const val LIST_LOADING = "com.xsh.lunaalbum:id/list_loading"
     const val LIST_EMPTY = "com.xsh.lunaalbum:id/list_empty"
 
-    // ---- P1 媒体网格与传输（{id} 为文件名，UI-SPEC tile_xx / tp_xx） ----
+    // ---- P1 媒体网格与单行传输条（R1.3/R1.4） ----
     const val MEDIA_GRID = "com.xsh.lunaalbum:id/media_grid"
     const val TRANSFER_PANEL = "com.xsh.lunaalbum:id/transfer_panel"
-    const val TP_HEAD = "com.xsh.lunaalbum:id/tp_head"
+    const val TP_COUNT = "com.xsh.lunaalbum:id/tp_count"
+    const val TP_NAME = "com.xsh.lunaalbum:id/tp_name"
+    const val TP_STATUS = "com.xsh.lunaalbum:id/tp_status"
+    const val TP_BAR = "com.xsh.lunaalbum:id/tp_bar"
     const val SEL_BAR = "com.xsh.lunaalbum:id/sel_bar"
     const val SEL_TEXT = "com.xsh.lunaalbum:id/sel_text"
     const val BTN_SELECT_ALL = "com.xsh.lunaalbum:id/btn_select_all"
@@ -55,10 +58,6 @@ object TestTags {
     fun tileDl(id: String) = "com.xsh.lunaalbum:id/tile_dl_$id"
     fun tileCheck(id: String) = "com.xsh.lunaalbum:id/tile_check_$id"
     fun tileCaption(id: String) = "com.xsh.lunaalbum:id/tile_caption_$id"
-    fun tpRow(id: String) = "com.xsh.lunaalbum:id/tp_row_$id"
-    fun tpName(id: String) = "com.xsh.lunaalbum:id/tp_name_$id"
-    fun tpStatus(id: String) = "com.xsh.lunaalbum:id/tp_status_$id"
-    fun tpBar(id: String) = "com.xsh.lunaalbum:id/tp_bar_$id"
 
     // ---- P2 设置 Tab ----
     const val PAGE_P2 = "com.xsh.lunaalbum:id/page_P2"
@@ -76,4 +75,24 @@ object TestTags {
     const val LABEL_ABOUT = "com.xsh.lunaalbum:id/label_about"
     const val ABOUT_VERSION = "com.xsh.lunaalbum:id/about_version"
     const val ABOUT_CONN = "com.xsh.lunaalbum:id/about_conn"
+
+    // ---- P3 全屏素材预览页（R1.4） ----
+    const val PAGE_P3 = "com.xsh.lunaalbum:id/page_P3"
+    const val BTN_PREVIEW_BACK = "com.xsh.lunaalbum:id/btn_preview_back"
+    const val PREVIEW_TITLE = "com.xsh.lunaalbum:id/preview_title"
+    const val PREVIEW_SUB = "com.xsh.lunaalbum:id/preview_sub"
+    const val PREVIEW_INDEX = "com.xsh.lunaalbum:id/preview_index"
+    const val PREVIEW_STAGE = "com.xsh.lunaalbum:id/preview_stage"
+    const val PREVIEW_MEDIA = "com.xsh.lunaalbum:id/preview_media"
+    const val PREVIEW_STREAM_TAG = "com.xsh.lunaalbum:id/preview_stream_tag"
+    const val BTN_PREVIEW_PREV = "com.xsh.lunaalbum:id/btn_preview_prev"
+    const val BTN_PREVIEW_NEXT = "com.xsh.lunaalbum:id/btn_preview_next"
+    const val PREVIEW_CONTROLS = "com.xsh.lunaalbum:id/preview_controls"
+    const val BTN_PLAY_TOGGLE = "com.xsh.lunaalbum:id/btn_play_toggle"
+    const val PREVIEW_CUR_TIME = "com.xsh.lunaalbum:id/preview_cur_time"
+    const val PREVIEW_SEEK = "com.xsh.lunaalbum:id/preview_seek"
+    const val PREVIEW_DUR_TIME = "com.xsh.lunaalbum:id/preview_dur_time"
+    const val PREVIEW_ACTIONS = "com.xsh.lunaalbum:id/preview_actions"
+    const val BTN_PREVIEW_DELETE = "com.xsh.lunaalbum:id/btn_preview_delete"
+    const val BTN_PREVIEW_DOWNLOAD = "com.xsh.lunaalbum:id/btn_preview_download"
 }

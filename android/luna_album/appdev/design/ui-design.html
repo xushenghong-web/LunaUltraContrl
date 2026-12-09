@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- ui-design.html — Luna 相册 可交互设计稿（android-app-builder Stage 2，R1.2）
-     P1 相册 Tab（顶部连接卡片 → 状态条 + 缩略图网格 + 多选下载 + 传输面板）
-     P2 设置 Tab（下载路径/策略）；底部双 Tab 导航。
-     深色相机风 tokens：#0E141B 底 / #22D3EE 主色 / #FF6B3D 点缀。 -->
+<!-- ui-design.html — Luna 相册 可交互设计稿（android-app-builder Stage 2，R1.4）
+     P1 相册 Tab（顶部连接卡片 → 状态条 + 缩略图网格 + 绿色进度环角标 + 严格单行传输条）
+     P2 设置 Tab（下载路径/策略）；P3 素材全屏预览页（视频播放/原图缩放/左右切换/快捷下载删除）。
+     深色相机风 tokens：#0E141B 底 / #22D3EE 主色 / #22C55E 进度完成绿 / #FF6B3D 点缀。 -->
 <html lang="zh-CN" data-zcode-design>
 <head>
 <meta charset="UTF-8">
@@ -19,6 +19,7 @@
     --c-text-2: #8A97A6;
     --c-divider: #263140;
     --c-error: #FF4D4F;
+    --c-success: #22C55E;
     --c-accent: #FF6B3D;
     --t-title-l: 600 22px/1.3 "Segoe UI", "Microsoft YaHei", sans-serif;
     --t-title-m: 600 16px/1.35 "Segoe UI", "Microsoft YaHei", sans-serif;
@@ -138,16 +139,21 @@
   .tile { background: var(--c-surface); border-radius: 10px; overflow: hidden;
     cursor: pointer; }
   .tile-thumb { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
-    position: relative; background: #141C26; }
-  .type-ico { width: 30px; height: 30px; }
+    position: relative; background: #141C26; overflow: hidden; }
+  .tile-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tile-img svg { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .tile-img:not(:empty) + .type-ico { display: none; }
+  .tile-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 28px;
+    background: linear-gradient(transparent, rgba(6,10,14,.55)); pointer-events: none; }
+  .type-ico { width: 30px; height: 30px; position: relative; z-index: 1; }
   .type-ico svg { width: 100%; height: 100%; display: block; }
-  .tile-badge { position: absolute; right: 6px; bottom: 6px; background: rgba(6,10,14,.75);
+  .tile-badge { position: absolute; right: 6px; bottom: 6px; z-index: 2; background: rgba(6,10,14,.75);
     color: var(--c-text); border-radius: 4px; padding: 1px 5px;
     font: 600 10px/1.4 "Consolas", "Segoe UI", sans-serif; }
   .tile-badge:empty { display: none; }
-  .tile-dl { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; }
+  .tile-dl { position: absolute; top: 5px; right: 5px; z-index: 2; width: 22px; height: 22px; }
   .tile-dl svg { width: 100%; height: 100%; display: block; }
-  .tile-check { position: absolute; top: 6px; left: 6px; width: 18px; height: 18px; }
+  .tile-check { position: absolute; top: 6px; left: 6px; z-index: 2; width: 18px; height: 18px; }
   .tc-off { position: absolute; inset: 0; border-radius: 50%;
     border: 2px solid rgba(242,246,250,.85); background: rgba(6,10,14,.35); }
   .tc-on { position: absolute; inset: 0; border-radius: 50%;
@@ -155,17 +161,17 @@
   .tile-caption { font: var(--t-caption); color: var(--c-text-2); padding: 4px 6px 6px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* ===== 传输面板 ===== */
+  /* ===== 单行传输状态条（R1.3：不随素材数量叠加，仅单行切换当前项） ===== */
   .transfer-panel { flex: none; margin: 0 var(--s-page) 8px; background: var(--c-surface);
-    border-radius: 12px; padding: 10px 12px; }
-  .tp-head { font: var(--t-body); color: var(--c-text); margin-bottom: 6px; }
-  .tp-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
-  .tp-name { flex: 1; min-width: 0; font: var(--t-caption); color: var(--c-text-2);
+    border: 1px solid var(--c-divider); border-radius: 12px; padding: 9px 12px;
+    display: flex; align-items: center; gap: 8px; }
+  .tp-count { flex: none; font: 600 12px/1.3 "Consolas", "Segoe UI", sans-serif; color: var(--c-success); }
+  .tp-name { flex: 1; min-width: 0; font: var(--t-caption); color: var(--c-text);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tp-status { font: var(--t-caption); color: var(--c-primary); flex: none; }
-  .tbar { flex: none; width: 72px; height: 3px; border-radius: 2px; background: var(--c-divider);
+  .tp-status { font: 600 12px/1.3 "Consolas", "Segoe UI", sans-serif; color: var(--c-success); flex: none; }
+  .tbar { flex: none; width: 64px; height: 4px; border-radius: 2px; background: var(--c-divider);
     overflow: hidden; }
-  .tbar-fill { display: block; height: 100%; width: 0; background: var(--c-primary); }
+  .tbar-fill { display: block; height: 100%; width: 0; background: var(--c-success); transition: width .2s linear; }
 
   /* ===== 选择操作条 ===== */
   .sel-bar { flex: none; display: flex; align-items: center; gap: 10px;
@@ -181,6 +187,49 @@
   .path-name { font: var(--t-body); color: var(--c-text); }
   .path-sub { font: var(--t-caption); color: var(--c-text-2); margin-top: 2px; }
   .about-line { font: var(--t-caption); color: var(--c-text-2); padding: 3px 0; }
+
+  /* ===== P3 全屏素材预览页（R1.4：视频播放 / 原图缩放 / 左右切换 / 快捷下载删除） ===== */
+  .page[data-page="P3"] { background: #06090D; }
+  .pv-top { flex: none; height: 56px; display: flex; align-items: center; gap: 10px;
+    padding: 0 12px; background: rgba(14,20,27,.92); border-bottom: 1px solid var(--c-divider); }
+  .pv-back { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--c-divider);
+    background: var(--c-surface); color: var(--c-text); display: flex; align-items: center;
+    justify-content: center; cursor: pointer; flex: none; }
+  .pv-meta { flex: 1; min-width: 0; }
+  .pv-title { font: 600 13px/1.3 "Segoe UI", "Microsoft YaHei", sans-serif; color: var(--c-text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-sub { font: var(--t-caption); color: var(--c-text-2); }
+  .pv-idx { flex: none; font: 600 12px/1.3 "Consolas", "Segoe UI", sans-serif; color: var(--c-text-2); }
+  .pv-stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: center;
+    justify-content: center; overflow: hidden; background: #06090D; }
+  .pv-media { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; display: flex;
+    align-items: center; justify-content: center; }
+  .pv-media svg { width: 100%; height: 100%; display: block; }
+  .pv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
+    border-radius: 50%; border: 1px solid rgba(242,246,250,.18); background: rgba(6,10,14,.55);
+    color: var(--c-text); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; }
+  .pv-nav.prev { left: 10px; }
+  .pv-nav.next { right: 10px; }
+  .pv-stream-pill { position: absolute; left: 12px; top: 12px; background: rgba(6,10,14,.72);
+    border: 1px solid rgba(242,246,250,.16); border-radius: 999px; padding: 3px 10px;
+    font: 600 11px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif; color: var(--c-primary); }
+  .pv-controls { flex: none; display: flex; align-items: center; gap: 10px;
+    padding: 10px var(--s-page); background: rgba(14,20,27,.9); border-top: 1px solid var(--c-divider); }
+  .pv-play { width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: var(--c-primary); color: var(--c-on-primary); font: 700 13px/1 sans-serif;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .pv-time { font: 600 11px/1.3 "Consolas", "Segoe UI", sans-serif; color: var(--c-text-2); flex: none; }
+  .pv-slider { flex: 1; height: 20px; display: flex; align-items: center; position: relative; cursor: pointer; }
+  .pv-track { width: 100%; height: 4px; border-radius: 2px; background: var(--c-divider); position: relative; }
+  .pv-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 35%; border-radius: 2px; background: var(--c-primary); }
+  .pv-knob { position: absolute; left: 35%; top: 50%; transform: translate(-50%, -50%);
+    width: 14px; height: 14px; border-radius: 50%; background: var(--c-primary); }
+  .pv-actions { flex: none; display: flex; gap: 10px; padding: 10px var(--s-page) 12px;
+    background: var(--c-surface); border-top: 1px solid var(--c-divider); }
+  .pv-actions .btn { flex: 1; height: 46px; }
+  .pv-actions .btn.done { background: var(--c-success); color: #052E16; }
+  #tabbar.hidden { display: none; }
 
   /* 规格核对高亮 */
   body.check-spec [data-el] { outline: 1px dashed rgba(0,150,0,.55); outline-offset: 1px; }
@@ -278,7 +327,9 @@
               <template>
                 <div class="tile" data-el="tile">
                   <div class="tile-thumb">
+                    <span class="tile-img">{{thumb}}</span>
                     <span class="type-ico">{{icon}}</span>
+                    <span class="tile-scrim"></span>
                     <span class="tile-badge" data-el="tile_duration" data-bind="$item.duration"></span>
                     <span class="tile-dl" data-el="tile_dl">{{dl_badge}}</span>
                     <span class="tile-check" data-el="tile_check" data-show="select_mode" data-view="sel_{{id}}">
@@ -292,16 +343,10 @@
             </div>
           </div>
           <div class="transfer-panel" data-el="transfer_panel" data-show="has_transfers">
-            <div class="tp-head" data-el="tp_head" data-bind="tp_summary"></div>
-            <div class="tp-list" data-el="tp_list" data-list="transfers">
-              <template>
-                <div class="tp-row" data-el="tp_row">
-                  <span class="tp-name" data-el="tp_name" data-bind="$item.name"></span>
-                  <span class="tp-status" data-el="tp_status" data-bind="$item.status_label"></span>
-                  <span class="tbar"><span class="tbar-fill" data-el="tp_bar"></span></span>
-                </div>
-              </template>
-            </div>
+            <span class="tp-count" data-el="tp_count" data-bind="tp_count"></span>
+            <span class="tp-name" data-el="tp_name" data-bind="tp_name"></span>
+            <span class="tp-status" data-el="tp_status" data-bind="tp_status"></span>
+            <span class="tbar"><span class="tbar-fill" data-el="tp_bar"></span></span>
           </div>
           <div class="sel-bar" data-el="sel_bar" data-show="select_mode">
             <span class="sel-text" data-el="sel_text" data-bind="sel_text">已选 0 项</span>
@@ -369,6 +414,36 @@
           </div>
         </div>
       </section>
+
+      <!-- ===== P3 全屏素材预览页（R1.4） ===== -->
+      <section class="page" data-page="P3" data-el="page_P3">
+        <div class="pv-top">
+          <button class="pv-back" data-el="btn_preview_back" aria-label="返回">←</button>
+          <div class="pv-meta">
+            <div class="pv-title" data-el="preview_title" data-bind="pv_name">VID_20261208_153000_007.mp4</div>
+            <div class="pv-sub" data-el="preview_sub" data-bind="pv_caption">12-08 · 1.8G</div>
+          </div>
+          <span class="pv-idx" data-el="preview_index" data-bind="pv_index">1 / 8</span>
+        </div>
+        <div class="pv-stage" data-el="preview_stage">
+          <div class="pv-media" data-el="preview_media">{{pv_media}}</div>
+          <span class="pv-stream-pill" data-el="preview_stream_tag" data-bind="pv_stream">720p 代理</span>
+          <button class="pv-nav prev" data-el="btn_preview_prev" aria-label="上一项">‹</button>
+          <button class="pv-nav next" data-el="btn_preview_next" aria-label="下一项">›</button>
+        </div>
+        <div class="pv-controls" data-el="preview_controls" data-show="pv_is_video">
+          <button class="pv-play" data-el="btn_play_toggle" data-bind="pv_play_label">❚❚</button>
+          <span class="pv-time" data-el="preview_cur_time" data-bind="pv_cur_time">00:12</span>
+          <div class="pv-slider" data-el="preview_seek">
+            <div class="pv-track"><span class="pv-fill" id="pv-fill"></span><span class="pv-knob" id="pv-knob"></span></div>
+          </div>
+          <span class="pv-time" data-el="preview_dur_time" data-bind="pv_dur_time">12:34</span>
+        </div>
+        <div class="pv-actions" data-el="preview_actions">
+          <button class="btn secondary" data-el="btn_preview_delete">删除</button>
+          <button class="btn" data-el="btn_preview_download" data-bind="pv_dl_label">下载</button>
+        </div>
+      </section>
     </div>
 
     <div id="tabbar" data-el="tabbar">
@@ -393,7 +468,7 @@
     "app_name": "Luna 相册",
     "application_id": "com.xsh.lunaalbum",
     "base_viewport": "360x800dp@3x",
-    "spec_version": "R1.2"
+    "spec_version": "R1.4"
   },
   "tokens": {
     "color": {
@@ -404,7 +479,8 @@
       "text_primary": "#F2F6FA",
       "text_secondary": "#8A97A6",
       "divider": "#263140",
-      "error": "#FF4D4F"
+      "error": "#FF4D4F",
+      "success": "#22C55E"
     },
     "type": {
       "title_l": "600 22px",
@@ -453,6 +529,16 @@
       "frs": [
         "FR-017",
         "FR-009"
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "素材预览",
+      "nav": "stack",
+      "frs": [
+        "FR-011",
+        "FR-007",
+        "FR-012"
       ]
     }
   ],
@@ -692,7 +778,7 @@
       "type": "indicator",
       "testTag": "com.xsh.lunaalbum:id/tile_dl_{id}",
       "fr": "FR-014",
-      "note": "下载状态角标：undown=下箭头 done=打勾 dl=圆弧进度（由 item.dl_badge 渲染，custom 同步）"
+      "note": "下载状态角标（R1.3）：未下载/排队=暗底白箭头；当前下载中=保留中心白箭头+外圈绿色(#22C55E)圆弧进度；已完成=绿色实心打勾"
     },
     {
       "page": "P1",
@@ -713,48 +799,35 @@
       "id": "transfer_panel",
       "type": "card",
       "testTag": "com.xsh.lunaalbum:id/transfer_panel",
-      "fr": "FR-007"
+      "fr": "FR-007",
+      "note": "严格单行切换显示（R1.3）：不随素材数叠加，仅展示当前正在下载的单项，全部完成后停留 2s 自动收起"
     },
     {
       "page": "P1",
-      "id": "tp_head",
+      "id": "tp_count",
       "type": "text",
-      "testTag": "com.xsh.lunaalbum:id/tp_head",
-      "fr": "FR-007"
-    },
-    {
-      "page": "P1",
-      "id": "tp_list",
-      "type": "list",
-      "testTag": "com.xsh.lunaalbum:id/tp_list",
-      "fr": "FR-007"
-    },
-    {
-      "page": "P1",
-      "id": "tp_row",
-      "type": "list_item",
-      "testTag": "com.xsh.lunaalbum:id/tp_row_{id}",
+      "testTag": "com.xsh.lunaalbum:id/tp_count",
       "fr": "FR-007"
     },
     {
       "page": "P1",
       "id": "tp_name",
       "type": "text",
-      "testTag": "com.xsh.lunaalbum:id/tp_name_{id}",
+      "testTag": "com.xsh.lunaalbum:id/tp_name",
       "fr": "FR-007"
     },
     {
       "page": "P1",
       "id": "tp_status",
       "type": "text",
-      "testTag": "com.xsh.lunaalbum:id/tp_status_{id}",
+      "testTag": "com.xsh.lunaalbum:id/tp_status",
       "fr": "FR-007"
     },
     {
       "page": "P1",
       "id": "tp_bar",
       "type": "indicator",
-      "testTag": "com.xsh.lunaalbum:id/tp_bar_{id}",
+      "testTag": "com.xsh.lunaalbum:id/tp_bar",
       "fr": "FR-007"
     },
     {
@@ -910,6 +983,137 @@
       "text": "Insta360 Luna Ultra · Wi-Fi 直连",
       "testTag": "com.xsh.lunaalbum:id/about_conn",
       "fr": "FR-017"
+    },
+    {
+      "page": "P3",
+      "id": "page_P3",
+      "type": "page",
+      "testTag": "com.xsh.lunaalbum:id/page_P3",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "btn_preview_back",
+      "type": "button",
+      "text": "←",
+      "testTag": "com.xsh.lunaalbum:id/btn_preview_back",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_title",
+      "type": "text",
+      "testTag": "com.xsh.lunaalbum:id/preview_title",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_sub",
+      "type": "text",
+      "testTag": "com.xsh.lunaalbum:id/preview_sub",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_index",
+      "type": "text",
+      "testTag": "com.xsh.lunaalbum:id/preview_index",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_stage",
+      "type": "card",
+      "testTag": "com.xsh.lunaalbum:id/preview_stage",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_media",
+      "type": "card",
+      "testTag": "com.xsh.lunaalbum:id/preview_media",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_stream_tag",
+      "type": "text",
+      "testTag": "com.xsh.lunaalbum:id/preview_stream_tag",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "btn_preview_prev",
+      "type": "button",
+      "text": "‹",
+      "testTag": "com.xsh.lunaalbum:id/btn_preview_prev",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "btn_preview_next",
+      "type": "button",
+      "text": "›",
+      "testTag": "com.xsh.lunaalbum:id/btn_preview_next",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_controls",
+      "type": "bar",
+      "testTag": "com.xsh.lunaalbum:id/preview_controls",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "btn_play_toggle",
+      "type": "button",
+      "testTag": "com.xsh.lunaalbum:id/btn_play_toggle",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_cur_time",
+      "type": "text",
+      "testTag": "com.xsh.lunaalbum:id/preview_cur_time",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_seek",
+      "type": "slider",
+      "testTag": "com.xsh.lunaalbum:id/preview_seek",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_dur_time",
+      "type": "text",
+      "testTag": "com.xsh.lunaalbum:id/preview_dur_time",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "preview_actions",
+      "type": "bar",
+      "testTag": "com.xsh.lunaalbum:id/preview_actions",
+      "fr": "FR-011"
+    },
+    {
+      "page": "P3",
+      "id": "btn_preview_delete",
+      "type": "button",
+      "text": "删除",
+      "testTag": "com.xsh.lunaalbum:id/btn_preview_delete",
+      "fr": "FR-012"
+    },
+    {
+      "page": "P3",
+      "id": "btn_preview_download",
+      "type": "button",
+      "text": "下载",
+      "testTag": "com.xsh.lunaalbum:id/btn_preview_download",
+      "fr": "FR-007"
     }
   ],
   "states": {
@@ -937,103 +1141,114 @@
         "sel_text": "已选 0 项",
         "select_all_label": "全选",
         "has_transfers": false,
-        "tp_summary": "",
+        "tp_count": "",
+        "tp_name": "",
+        "tp_status": "",
+        "tp_pct": 0,
         "files": [
           {
             "id": "f1",
             "kind": "video",
-            "name": "VID_20261208_153000_007",
+            "name": "VID_20261208_153000_007.mp4",
             "day": "12-08",
             "caption": "12-08 · 1.8G",
             "duration": "12:34",
             "status": "undown",
             "pct": 0,
+            "thumb": "<svg viewBox='0 0 120 120' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1B3B5A'/><stop offset='0.55' stop-color='#E07A5F'/><stop offset='1' stop-color='#1E293B'/></linearGradient></defs><rect width='120' height='120' fill='url(#g1)'/><circle cx='82' cy='40' r='13' fill='#FDE68A' opacity='.9'/><path d='M0 84 L34 56 L66 78 L96 58 L120 76 L120 120 L0 120 Z' fill='#0F172A' opacity='.88'/></svg>",
             "icon": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='rgba(34,211,238,.16)'/><path d='M10 8.2 L15.5 12 L10 15.8 Z' fill='#22D3EE'/></svg>",
-            "dl_badge": "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='rgba(6,10,14,.55)'/><path d='M10 5.5 L10 13 M6.8 10.2 L10 13.6 L13.2 10.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+            "dl_badge": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='rgba(6,10,14,.62)'/><path d='M12 7.2 L12 15.2 M8.6 12.2 L12 15.8 L15.4 12.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
           },
           {
             "id": "f2",
             "kind": "photo",
-            "name": "IMG_20261208_143210_006",
+            "name": "IMG_20261208_143210_006.jpg",
             "day": "12-08",
             "caption": "12-08 · 4.1M",
             "duration": "",
             "status": "done",
-            "pct": 0,
+            "pct": 100,
+            "thumb": "<svg viewBox='0 0 120 120' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g2' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#0EA5E9'/><stop offset='0.6' stop-color='#38BDF8'/><stop offset='1' stop-color='#0F766E'/></linearGradient></defs><rect width='120' height='120' fill='url(#g2)'/><path d='M0 78 Q35 64 70 76 T120 72 L120 120 L0 120 Z' fill='#0F3D3E' opacity='.85'/><circle cx='34' cy='34' r='10' fill='#FFFBEB' opacity='.85'/></svg>",
             "icon": "<svg viewBox='0 0 24 24'><rect x='2.5' y='4.5' width='19' height='15' rx='2.5' fill='none' stroke='#8A97A6' stroke-width='1.8'/><circle cx='8' cy='9.5' r='1.8' fill='#8A97A6'/><path d='M4.5 16.5 L9.5 11.5 L13 15 L15.5 12.5 L19.5 16.5' fill='none' stroke='#8A97A6' stroke-width='1.8' stroke-linejoin='round'/></svg>",
-            "dl_badge": "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='#22D3EE'/><path d='M5.5 10.4 L8.6 13.4 L14.4 7.2' fill='none' stroke='#06222B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+            "dl_badge": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='#22C55E'/><path d='M7.2 12.4 L10.4 15.6 L16.8 8.8' fill='none' stroke='#052E16' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>"
           },
           {
             "id": "f3",
             "kind": "video",
-            "name": "VID_20261207_094630_005",
+            "name": "VID_20261207_094630_005.mp4",
             "day": "12-07",
             "caption": "12-07 · 2.4G",
             "duration": "08:12",
             "status": "undown",
             "pct": 0,
+            "thumb": "<svg viewBox='0 0 120 120' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g3' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#312E81'/><stop offset='0.6' stop-color='#6366F1'/><stop offset='1' stop-color='#1E1B4B'/></linearGradient></defs><rect width='120' height='120' fill='url(#g3)'/><rect x='14' y='52' width='18' height='68' fill='#0F172A' opacity='.8'/><rect x='40' y='38' width='22' height='82' fill='#1E293B' opacity='.85'/><rect x='70' y='58' width='20' height='62' fill='#0F172A' opacity='.8'/><rect x='96' y='46' width='16' height='74' fill='#1E293B' opacity='.85'/></svg>",
             "icon": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='rgba(34,211,238,.16)'/><path d='M10 8.2 L15.5 12 L10 15.8 Z' fill='#22D3EE'/></svg>",
-            "dl_badge": "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='rgba(6,10,14,.55)'/><path d='M10 5.5 L10 13 M6.8 10.2 L10 13.6 L13.2 10.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+            "dl_badge": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='rgba(6,10,14,.62)'/><path d='M12 7.2 L12 15.2 M8.6 12.2 L12 15.8 L15.4 12.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
           },
           {
             "id": "f4",
             "kind": "video",
-            "name": "VID_20261206_172015_004",
+            "name": "VID_20261206_172015_004.mp4",
             "day": "12-06",
             "caption": "12-06 · 956M",
             "duration": "05:47",
             "status": "undown",
             "pct": 0,
+            "thumb": "<svg viewBox='0 0 120 120' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g4' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#14532D'/><stop offset='0.55' stop-color='#22C55E'/><stop offset='1' stop-color='#064E3B'/></linearGradient></defs><rect width='120' height='120' fill='url(#g4)'/><path d='M0 88 L42 46 L80 80 L120 50 L120 120 L0 120 Z' fill='#052E16' opacity='.78'/></svg>",
             "icon": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='rgba(34,211,238,.16)'/><path d='M10 8.2 L15.5 12 L10 15.8 Z' fill='#22D3EE'/></svg>",
-            "dl_badge": "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='rgba(6,10,14,.55)'/><path d='M10 5.5 L10 13 M6.8 10.2 L10 13.6 L13.2 10.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+            "dl_badge": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='rgba(6,10,14,.62)'/><path d='M12 7.2 L12 15.2 M8.6 12.2 L12 15.8 L15.4 12.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
           },
           {
             "id": "f5",
             "kind": "photo",
-            "name": "IMG_20261205_161008_003",
+            "name": "IMG_20261205_161008_003.jpg",
             "day": "12-05",
             "caption": "12-05 · 3.8M",
             "duration": "",
             "status": "undown",
             "pct": 0,
+            "thumb": "<svg viewBox='0 0 120 120' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g5' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7C2D12'/><stop offset='0.55' stop-color='#F59E0B'/><stop offset='1' stop-color='#451A03'/></linearGradient></defs><rect width='120' height='120' fill='url(#g5)'/><circle cx='60' cy='54' r='18' fill='#FEF3C7' opacity='.85'/><rect y='78' width='120' height='42' fill='#1C1917' opacity='.72'/></svg>",
             "icon": "<svg viewBox='0 0 24 24'><rect x='2.5' y='4.5' width='19' height='15' rx='2.5' fill='none' stroke='#8A97A6' stroke-width='1.8'/><circle cx='8' cy='9.5' r='1.8' fill='#8A97A6'/><path d='M4.5 16.5 L9.5 11.5 L13 15 L15.5 12.5 L19.5 16.5' fill='none' stroke='#8A97A6' stroke-width='1.8' stroke-linejoin='round'/></svg>",
-            "dl_badge": "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='rgba(6,10,14,.55)'/><path d='M10 5.5 L10 13 M6.8 10.2 L10 13.6 L13.2 10.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+            "dl_badge": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='rgba(6,10,14,.62)'/><path d='M12 7.2 L12 15.2 M8.6 12.2 L12 15.8 L15.4 12.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
           },
           {
             "id": "f6",
             "kind": "video",
-            "name": "VID_20261204_120650_002",
+            "name": "VID_20261204_120650_002.mp4",
             "day": "12-04",
             "caption": "12-04 · 1.2G",
             "duration": "10:03",
             "status": "undown",
             "pct": 0,
+            "thumb": "<svg viewBox='0 0 120 120' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g6' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#0F172A'/><stop offset='0.6' stop-color='#0284C7'/><stop offset='1' stop-color='#1E293B'/></linearGradient></defs><rect width='120' height='120' fill='url(#g6)'/><path d='M0 90 Q45 50 120 84 L120 120 L0 120 Z' fill='#0C4A6E' opacity='.85'/></svg>",
             "icon": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='rgba(34,211,238,.16)'/><path d='M10 8.2 L15.5 12 L10 15.8 Z' fill='#22D3EE'/></svg>",
-            "dl_badge": "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='rgba(6,10,14,.55)'/><path d='M10 5.5 L10 13 M6.8 10.2 L10 13.6 L13.2 10.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+            "dl_badge": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='rgba(6,10,14,.62)'/><path d='M12 7.2 L12 15.2 M8.6 12.2 L12 15.8 L15.4 12.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
           },
           {
             "id": "f7",
             "kind": "photo",
-            "name": "IMG_20261203_101740_001",
+            "name": "IMG_20261203_101740_001.jpg",
             "day": "12-03",
             "caption": "12-03 · 4.5M",
             "duration": "",
             "status": "undown",
             "pct": 0,
+            "thumb": "<svg viewBox='0 0 120 120' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g7' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4C1D95'/><stop offset='0.55' stop-color='#EC4899'/><stop offset='1' stop-color='#1E1B4B'/></linearGradient></defs><rect width='120' height='120' fill='url(#g7)'/><path d='M0 80 L50 52 L88 76 L120 60 L120 120 L0 120 Z' fill='#1E1B4B' opacity='.82'/></svg>",
             "icon": "<svg viewBox='0 0 24 24'><rect x='2.5' y='4.5' width='19' height='15' rx='2.5' fill='none' stroke='#8A97A6' stroke-width='1.8'/><circle cx='8' cy='9.5' r='1.8' fill='#8A97A6'/><path d='M4.5 16.5 L9.5 11.5 L13 15 L15.5 12.5 L19.5 16.5' fill='none' stroke='#8A97A6' stroke-width='1.8' stroke-linejoin='round'/></svg>",
-            "dl_badge": "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='rgba(6,10,14,.55)'/><path d='M10 5.5 L10 13 M6.8 10.2 L10 13.6 L13.2 10.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+            "dl_badge": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='rgba(6,10,14,.62)'/><path d='M12 7.2 L12 15.2 M8.6 12.2 L12 15.8 L15.4 12.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
           },
           {
             "id": "f8",
             "kind": "video",
-            "name": "VID_20261202_211203_000",
+            "name": "VID_20261202_211203_000.mp4",
             "day": "12-02",
             "caption": "12-02 · 2.1G",
             "duration": "15:26",
             "status": "undown",
             "pct": 0,
+            "thumb": "",
             "icon": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='rgba(34,211,238,.16)'/><path d='M10 8.2 L15.5 12 L10 15.8 Z' fill='#22D3EE'/></svg>",
-            "dl_badge": "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='rgba(6,10,14,.55)'/><path d='M10 5.5 L10 13 M6.8 10.2 L10 13.6 L13.2 10.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+            "dl_badge": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='rgba(6,10,14,.62)'/><path d='M12 7.2 L12 15.2 M8.6 12.2 L12 15.8 L15.4 12.2' fill='none' stroke='#F2F6FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"
           }
         ],
         "transfers": []
@@ -1043,6 +1258,21 @@
       "vars": {
         "dl_path": "dcim",
         "strategy": "raw"
+      }
+    },
+    "P3": {
+      "vars": {
+        "pv_idx": 0,
+        "pv_name": "VID_20261208_153000_007.mp4",
+        "pv_caption": "12-08 · 1.8G",
+        "pv_index": "1 / 8",
+        "pv_stream": "720p 代理",
+        "pv_is_video": true,
+        "pv_playing": true,
+        "pv_play_label": "❚❚",
+        "pv_cur_time": "00:12",
+        "pv_dur_time": "12:34",
+        "pv_dl_label": "下载"
       }
     }
   },
@@ -1204,6 +1434,60 @@
       "do": [
         {
           "custom": "setOptRaw"
+        }
+      ]
+    },
+    {
+      "el": "btn_preview_back",
+      "on": "click",
+      "do": [
+        {
+          "custom": "previewBack"
+        }
+      ]
+    },
+    {
+      "el": "btn_preview_prev",
+      "on": "click",
+      "do": [
+        {
+          "custom": "previewPrev"
+        }
+      ]
+    },
+    {
+      "el": "btn_preview_next",
+      "on": "click",
+      "do": [
+        {
+          "custom": "previewNext"
+        }
+      ]
+    },
+    {
+      "el": "btn_play_toggle",
+      "on": "click",
+      "do": [
+        {
+          "custom": "previewPlayToggle"
+        }
+      ]
+    },
+    {
+      "el": "btn_preview_download",
+      "on": "click",
+      "do": [
+        {
+          "custom": "previewDownload"
+        }
+      ]
+    },
+    {
+      "el": "btn_preview_delete",
+      "on": "click",
+      "do": [
+        {
+          "dialog": "dlg_delete"
         }
       ]
     }
@@ -1437,24 +1721,53 @@
   /* ---------- 渲染 ---------- */
   function inList(el) { var n = el.parentElement; while (n) { if (n.hasAttribute && n.hasAttribute("data-list")) return true; n = n.parentElement; } return false; }
   function itemCtx(el) { var n = el.closest("[data-item-index]"); return n && n.__item ? { $item: n.__item } : null; }
+  function syncSliderVisual(el) {
+    if (!el || el.tagName !== "INPUT" || el.type !== "range") return;
+    var min = el.min !== "" ? Number(el.min) : 0;
+    var max = el.max !== "" ? Number(el.max) : 100;
+    var val = Number(el.value);
+    var pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+    el.style.setProperty("--pct", pct.toFixed(1) + "%");
+  }
   function applyAttrs(el, ctx) {
     el.dataset.attr.split(";").forEach(function (pair) {
-      var kv = pair.split(":"), key = kv[0].trim(), v = truthy(kv.slice(1).join(":"), ctx);
+      var kv = pair.split(":"); if (kv.length < 2) return;
+      var key = kv[0].trim(), rawExpr = kv.slice(1).join(":").trim();
+      if (key === "value") {
+        var rv = getVar(rawExpr, ctx);
+        if (rv != null && "value" in el) { el.value = String(rv); syncSliderVisual(el); }
+        return;
+      }
+      if (key === "progress") {
+        var pv = Number(getVar(rawExpr, ctx));
+        if (!isNaN(pv)) {
+          var ratio = pv <= 1 ? pv * 100 : pv;
+          el.style.width = Math.max(0, Math.min(100, ratio)).toFixed(1) + "%";
+        }
+        return;
+      }
+      var v = truthy(rawExpr, ctx);
       if (key === "enabled") { el.disabled = !v; el.classList.toggle("disabled", !v); }
       else if (key === "checked") { el.classList.toggle("on", v); el.setAttribute("aria-checked", v ? "true" : "false"); if ("checked" in el) el.checked = v; }
-      else if (key.indexOf("class:") === 0) el.classList.toggle(key.slice(6), v);
+      else if (key === "class" && kv.length >= 3) el.classList.toggle(kv[1].trim(), truthy(kv.slice(2).join(":"), ctx));
     });
   }
   function bindWithin(root, ctx, skipLists) {
-    root.querySelectorAll("[data-bind]").forEach(function (el) { if (skipLists && inList(el)) return; el.textContent = evalBind(el.dataset.bind, itemCtx(el) || ctx); });
-    root.querySelectorAll("[data-show]").forEach(function (el) { if (skipLists && inList(el)) return; el.style.display = truthy(el.dataset.show, itemCtx(el) || ctx) ? "" : "none"; });
-    root.querySelectorAll("[data-when]").forEach(function (el) {
+    /* 选择器需覆盖 root 自身：列表项根元素（.aitem/.vchip）也带 data-bind/data-attr */
+    function selAll(selector) {
+      var out = [].slice.call(root.querySelectorAll(selector));
+      if (root.matches && root.matches(selector)) out.unshift(root);
+      return out;
+    }
+    selAll("[data-bind]").forEach(function (el) { if (skipLists && inList(el)) return; el.textContent = evalBind(el.dataset.bind, itemCtx(el) || ctx); });
+    selAll("[data-show]").forEach(function (el) { if (skipLists && inList(el)) return; el.style.display = truthy(el.dataset.show, itemCtx(el) || ctx) ? "" : "none"; });
+    selAll("[data-when]").forEach(function (el) {
       if (skipLists && inList(el)) return;
       var holder = el.closest("[data-view]"), viewVar = holder ? holder.dataset.view : "view";
       var cur = getVar(viewVar) || "ok";
       el.style.display = el.dataset.when.split("|").indexOf(String(cur)) >= 0 ? "" : "none";
     });
-    root.querySelectorAll("[data-attr]").forEach(function (el) { if (skipLists && inList(el)) return; applyAttrs(el, itemCtx(el) || ctx); });
+    selAll("[data-attr]").forEach(function (el) { if (skipLists && inList(el)) return; applyAttrs(el, itemCtx(el) || ctx); });
   }
   function renderList(el) {
     var items = getVar(el.dataset.list) || [];
@@ -1578,15 +1891,39 @@
 
   /* ---------- 事件 ---------- */
   document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-el]"); if (!el || el.tagName === "INPUT") return;
-    var ctx = itemCtx(el) || {};
-    var isSwitch = el.classList.contains("switch") || el.getAttribute("role") === "switch";
-    if (isSwitch) { var cur = el.classList.contains("on"); ctx.$value = !cur; el.classList.toggle("on", !cur); }
-    fire(el.getAttribute("data-el"), isSwitch ? "toggle" : "click", ctx);
+    /* 委托沿 [data-el] 链向上找第一个有交互的元素：嵌套结构里内层元素（列表项的
+       文本/圆点等）往往自带 data-el 但没挂交互，若只在最近节点停止，点击就落空。 */
+    var node = e.target.closest("[data-el]");
+    while (node && node.tagName !== "INPUT") {
+      var ctx = itemCtx(node) || {};
+      var id = node.getAttribute("data-el");
+      var isSwitch = node.classList.contains("switch") || node.getAttribute("role") === "switch";
+      if (isSwitch) {
+        var cur = node.classList.contains("on");
+        ctx.$value = !cur;
+        node.classList.toggle("on", !cur);
+        fire(id, "toggle", ctx);
+        return;
+      }
+      if (findActions(id, "click")) {
+        fire(id, "click", ctx);
+        return;
+      }
+      node = node.parentElement ? node.parentElement.closest("[data-el]") : null;
+    }
+    render();
   });
   document.addEventListener("input", function (e) {
     var el = e.target.closest("[data-el]"); if (!el) return;
     var id = el.getAttribute("data-el");
+    if (el.tagName === "INPUT" && el.type === "range") {
+      var num = Number(el.value);
+      syncSliderVisual(el);
+      (S.dialog ? dialogVars() : pageVars())[id] = num;
+      var ev = findActions(id, "change") ? "change" : "input";
+      fire(id, ev, { $value: num });
+      return;
+    }
     (S.dialog ? dialogVars() : pageVars())[id] = el.value;
     fire(id, "input", { $value: el.value });
   });
@@ -1606,6 +1943,7 @@
       o.text = (el.textContent || "").trim();
       o.dynamic = el.hasAttribute("data-bind") || el.querySelector("[data-bind]") != null;
       if (el.classList.contains("switch") || el.getAttribute("role") === "switch") o.checked = el.classList.contains("on");
+      if (el.tagName === "INPUT" && el.type === "range") o.value = Number(el.value);
       if (el.hasAttribute("data-list")) o.count = el.querySelectorAll("[data-item-index]").length;
     }
     return o;
@@ -1665,7 +2003,13 @@
     if (nodes.length > 1 || (node && node.hasAttribute("data-item-index"))) node = nodes[index] || node;
     var ctx = (node && node.__item) ? { $item: node.__item } : {};
     if (on === "toggle") { var cur = node ? node.classList.contains("on") : false; ctx.$value = !cur; if (node) node.classList.toggle("on", !cur); }
-    if (on === "input") { ctx.$value = value || ""; (S.dialog ? dialogVars() : pageVars())[el] = ctx.$value; }
+    if (on === "input" || on === "change") {
+      var isRange = node && node.tagName === "INPUT" && node.type === "range";
+      var val = isRange ? Number(value != null ? value : (node.value || 0)) : (value || "");
+      ctx.$value = val;
+      if (isRange) { node.value = String(val); syncSliderVisual(node); }
+      (S.dialog ? dialogVars() : pageVars())[el] = val;
+    }
     fire(el, on, ctx);
   }
   if (qs.get("run") === "1") {
@@ -1722,20 +2066,56 @@
     pv(S).select_all_label = selectedFiles(S).length ? "选同天" : "全选";
   }
   function syncBars() {
-    document.querySelectorAll(".tp-row").forEach(function (row) {
-      var fill = row.querySelector(".tbar-fill");
-      if (fill && row.__item) fill.style.width = (row.__item.pct || 0) + "%";
-    });
+    if (!window.__aad) return;
+    var S = window.__aad.state;
+    var p1 = S.vars.P1 || {};
+    var fill = document.querySelector('[data-el="tp_bar"]');
+    if (fill) fill.style.width = (p1.tp_pct || 0) + "%";
+    var tabbar = document.getElementById("tabbar");
+    if (tabbar) tabbar.classList.toggle("hidden", S.page === "P3");
+    if (S.page === "P3") syncPreviewMedia(S);
+  }
+  function syncPreviewMedia(S) {
+    var p1 = S.vars.P1 || {};
+    var p3 = S.vars.P3 || {};
+    var files = p1.files || [];
+    var idx = Math.max(0, Math.min(p3.pv_idx || 0, Math.max(0, files.length - 1)));
+    var f = files[idx];
+    var box = document.querySelector('[data-el="preview_media"]');
+    if (box && f) {
+      box.innerHTML = f.thumb || f.icon || "";
+    }
+    var dlBtn = document.querySelector('[data-el="btn_preview_download"]');
+    if (dlBtn && f) {
+      dlBtn.classList.toggle("done", f.status === "done");
+    }
+  }
+  function loadPreviewAt(S, idx) {
+    var p1 = S.vars.P1 || {};
+    var p3 = S.vars.P3 || {};
+    var files = p1.files || [];
+    if (!files.length) {
+      S.page = "P1";
+      renderAndSync();
+      return;
+    }
+    var i = Math.max(0, Math.min(idx, files.length - 1));
+    var f = files[i];
+    p3.pv_idx = i;
+    p3.pv_name = f.name;
+    p3.pv_caption = f.caption;
+    p3.pv_index = (i + 1) + " / " + files.length;
+    p3.pv_is_video = f.kind === "video";
+    p3.pv_stream = f.kind === "video"
+      ? (f.status === "done" ? "本地原片" : "720p 代理")
+      : (f.status === "done" ? "本地原图" : "相机原图");
+    p3.pv_playing = f.kind === "video";
+    p3.pv_play_label = p3.pv_playing ? "❚❚" : "▶";
+    p3.pv_cur_time = "00:12";
+    p3.pv_dur_time = f.duration || "00:00";
+    p3.pv_dl_label = f.status === "done" ? "已下载" : (f.status === "dl" ? (f.pct + "%") : "下载");
   }
   function renderAndSync() { if (window.__aad) { window.__aad.render(); syncBars(); } }
-  function updateSummary(S) {
-    var p = pv(S);
-    var list = p.transfers || [];
-    var done = list.filter(function (t) { return t.pct >= 100; }).length;
-    var active = list.filter(function (t) { return t.pct < 100; })[0];
-    p.tp_summary = "传输 " + done + "/" + list.length +
-      (active ? " · " + active.status_label : "");
-  }
   function fileById(S, id) {
     var list = pv(S).files || [];
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
@@ -1743,19 +2123,22 @@
   }
   function badgeSvg(status, pct) {
     if (status === "done") {
-      return "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='#22D3EE'/>" +
-        "<path d='M5.5 10.4 L8.6 13.4 L14.4 7.2' fill='none' stroke='#06222B' stroke-width='2.4' " +
+      return "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='#22C55E'/>" +
+        "<path d='M7.2 12.4 L10.4 15.6 L16.8 8.8' fill='none' stroke='#052E16' stroke-width='2.4' " +
         "stroke-linecap='round' stroke-linejoin='round'/></svg>";
     }
     if (status === "dl") {
-      var r = 8, c = 2 * Math.PI * r, off = c * (1 - (pct || 0) / 100);
-      return "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='" + r + "' fill='none' " +
-        "stroke='rgba(6,10,14,.55)' stroke-width='2.6'/><circle cx='10' cy='10' r='" + r + "' fill='none' " +
-        "stroke='#22D3EE' stroke-width='2.6' stroke-linecap='round' stroke-dasharray='" + c + "' " +
-        "stroke-dashoffset='" + off + "' transform='rotate(-90 10 10)'/></svg>";
+      var r = 10, c = 2 * Math.PI * r, off = c * (1 - (pct || 0) / 100);
+      return "<svg viewBox='0 0 24 24'>" +
+        "<circle cx='12' cy='12' r='10' fill='rgba(6,10,14,.68)'/>" +
+        "<circle cx='12' cy='12' r='" + r + "' fill='none' stroke='rgba(242,246,250,.22)' stroke-width='2.4'/>" +
+        "<circle cx='12' cy='12' r='" + r + "' fill='none' stroke='#22C55E' stroke-width='2.4' stroke-linecap='round' " +
+        "stroke-dasharray='" + c + "' stroke-dashoffset='" + off + "' transform='rotate(-90 12 12)'/>" +
+        "<path d='M12 7.5 L12 15 M9 12.2 L12 15.4 L15 12.2' fill='none' stroke='#F2F6FA' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/>" +
+        "</svg>";
     }
-    return "<svg viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='rgba(6,10,14,.55)'/>" +
-      "<path d='M10 5.5 L10 13 M6.8 10.2 L10 13.6 L13.2 10.2' fill='none' stroke='#F2F6FA' " +
+    return "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='rgba(6,10,14,.62)'/>" +
+      "<path d='M12 7.2 L12 15.2 M8.6 12.2 L12 15.8 L15.4 12.2' fill='none' stroke='#F2F6FA' " +
       "stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>";
   }
   function setFileBadge(S, id, status, pct) {
@@ -1770,20 +2153,57 @@
     if (!p.select_mode) (p.files || []).forEach(function (f) { p["sel_" + f.id] = "0"; });
     syncSel(S);
   };
-  /* tile 的 click 在实机语义上是长按（进入选择并选中）；选择模式下为切换勾选。
-     滑动连续勾选为 Compose 手势实现项，原型不模拟。 */
+  /* R1.4：非选择态点击磁贴进入 P3 全屏预览；选择态点击磁贴切换勾选。
+     长按起拖多选由 Compose 手势实现（原型点击底部「选择」进入选择态）。 */
   window.__aadCustom.tileTap = function (S, ctx) {
     var p = pv(S);
     if (!ctx || !ctx.$item) return;
-    var key = "sel_" + ctx.$item.id;
     if (!p.select_mode) {
-      p.select_mode = true;
-      p.select_label = "取消";
-      p[key] = "1";
-    } else {
-      p[key] = p[key] === "1" ? "0" : "1";
+      var files = p.files || [];
+      var idx = 0;
+      for (var i = 0; i < files.length; i++) if (files[i].id === ctx.$item.id) { idx = i; break; }
+      S.page = "P3";
+      loadPreviewAt(S, idx);
+      setTimeout(syncBars, 0);
+      return;
     }
+    var key = "sel_" + ctx.$item.id;
+    p[key] = p[key] === "1" ? "0" : "1";
     syncSel(S);
+  };
+  window.__aadCustom.previewBack = function (S) {
+    S.page = "P1";
+    setTimeout(syncBars, 0);
+  };
+  window.__aadCustom.previewPrev = function (S) {
+    var p3 = S.vars.P3 || {};
+    loadPreviewAt(S, (p3.pv_idx || 0) - 1);
+    setTimeout(syncBars, 0);
+  };
+  window.__aadCustom.previewNext = function (S) {
+    var p3 = S.vars.P3 || {};
+    loadPreviewAt(S, (p3.pv_idx || 0) + 1);
+    setTimeout(syncBars, 0);
+  };
+  window.__aadCustom.previewPlayToggle = function (S) {
+    var p3 = S.vars.P3 || {};
+    p3.pv_playing = !p3.pv_playing;
+    p3.pv_play_label = p3.pv_playing ? "❚❚" : "▶";
+  };
+  window.__aadCustom.previewDownload = function (S) {
+    var p1 = S.vars.P1 || {};
+    var p3 = S.vars.P3 || {};
+    var f = (p1.files || [])[p3.pv_idx || 0];
+    if (!f || f.status === "done") return;
+    setFileBadge(S, f.id, "dl", 45);
+    p3.pv_dl_label = "45%";
+    renderAndSync();
+    setTimeout(function () {
+      setFileBadge(S, f.id, "done", 100);
+      loadPreviewAt(S, p3.pv_idx || 0);
+      renderAndSync();
+      window.__aad.run([{ "toast": "已保存到系统相册" }]);
+    }, 700);
   };
   /* 一键选择（单按钮切换语义）：0 选=全选未下载；>=1 选=替换为同天未下载 */
   window.__aadCustom.selectAll = function (S) {
@@ -1816,37 +2236,68 @@
     var p = pv(S);
     var sel = selectedFiles(S);
     if (!sel.length) return;
-    p.transfers = sel.map(function (f) {
-      setFileBadge(S, f.id, "dl", 0);
-      return { id: f.id, name: f.name, status_label: "0%", pct: 0 };
-    });
+    /* R1.3：点击下载后自动退出选择模式并清空勾选 */
+    p.select_mode = false;
+    p.select_label = "选择";
+    (p.files || []).forEach(function (f) { p["sel_" + f.id] = "0"; });
+    syncSel(S);
+    /* R1.3：排队项保持普通未下载箭头，仅当前正在下载项外圈显示绿色进度环；底部单行切换 */
+    var queue = sel.map(function (f) { return { id: f.id, name: f.name }; });
+    p.transfers = queue;
     p.has_transfers = true;
-    updateSummary(S);
     var i = 0;
+    function showCurrent(item, pct, statusLabel) {
+      p.tp_count = (i + 1) + "/" + queue.length;
+      p.tp_name = item.name;
+      p.tp_status = statusLabel;
+      p.tp_pct = pct;
+      renderAndSync();
+    }
     function advance() {
-      if (i >= p.transfers.length) {
+      if (i >= queue.length) {
+        p.tp_count = queue.length + "/" + queue.length;
+        p.tp_name = "全部传输完成";
+        p.tp_status = "完成";
+        p.tp_pct = 100;
+        renderAndSync();
         window.__aad.run([{ "toast": "已保存到系统相册" }]);
+        setTimeout(function () {
+          p.has_transfers = false;
+          renderAndSync();
+        }, 2000);
         return;
       }
-      var t = p.transfers[i];
+      var t = queue[i];
+      setFileBadge(S, t.id, "dl", 15);
+      showCurrent(t, 15, "15%");
       setTimeout(function () {
-        t.pct = 55; t.status_label = "55%";
-        setFileBadge(S, t.id, "dl", 55);
-        updateSummary(S); renderAndSync();
+        setFileBadge(S, t.id, "dl", 62);
+        showCurrent(t, 62, "62%");
         setTimeout(function () {
-          t.pct = 100; t.status_label = "完成";
           setFileBadge(S, t.id, "done", 100);
-          i += 1; updateSummary(S); renderAndSync();
+          i += 1;
           advance();
-        }, 600);
-      }, 600);
+        }, 700);
+      }, 700);
     }
-    renderAndSync();
     advance();
   };
   window.__aadCustom.deleteSelected = function (S) {
     S.dialog = null;
-    var p = pv(S);
+    var p1 = S.vars.P1 || {};
+    if (S.page === "P3") {
+      var p3 = S.vars.P3 || {};
+      var idx = p3.pv_idx || 0;
+      var target = (p1.files || [])[idx];
+      if (!target) return;
+      p1.files = (p1.files || []).filter(function (f) { return f.id !== target.id; });
+      p1.file_count = p1.files.length + " 个文件";
+      loadPreviewAt(S, idx);
+      setTimeout(syncBars, 0);
+      window.__aad.run([{ "toast": "已删除" }]);
+      return;
+    }
+    var p = p1;
     var sel = selectedFiles(S);
     if (!sel.length) return;
     var selIds = {};
@@ -1884,6 +2335,8 @@
     S.vars.P2.strategy = "raw";
     markOption("opt_proxy", false); markOption("opt_raw", true);
   };
+  /* 启动时若直接进入 ?page=P3&bare=1，补齐媒体画布与 tabbar 隐藏 */
+  setTimeout(syncBars, 0);
 })();
 </script>
 

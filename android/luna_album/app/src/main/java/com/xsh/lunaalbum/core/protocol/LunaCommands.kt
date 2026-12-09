@@ -16,6 +16,7 @@ package com.xsh.lunaalbum.core.protocol
  */
 object Luna {
     const val CMD_GET_OPTIONS = 8
+    const val CMD_GET_FILE_EXTRA = 11 // extra_type=1 metadata, 2=NV12 thumbnail (fw 1.2.7 calibrated)
     const val CMD_GET_FILEINFO_LIST = 38 // empty body → full list (fw 1.2.7 field-calibrated)
     const val CMD_CHECK_AUTHORIZATION = 39
     const val CMD_REQUEST_AUTHORIZATION = 86
@@ -41,7 +42,15 @@ object Luna {
     // before opening a clip; {1:5} is luna_motion's shooting view instead).
     const val FILE_STATE_MEDIA = 1
 
+    // cmd 11 GET_FILE_EXTRA types (protocol/media.md, fw 1.2.7 field-calibrated)
+    const val EXTRA_TYPE_METADATA = 1
+    const val EXTRA_TYPE_THUMBNAIL = 2
+
     fun getOptionsBody(types: List<Int>): ByteArray = Proto.optionsBody(types)
+
+    /** cmd 11 body: field 1 = camera URI, field 2 = extra type (2 = NV12 thumbnail). */
+    fun getFileExtraBody(uri: String, extraType: Int): ByteArray =
+        Proto.blob(1, uri.encodeToByteArray()) + Proto.integer(2, extraType)
 
     /** cmd 39 body: blob(1, uuid) + integer(2, 1) + blob(3, uuid). */
     fun checkAuthBody(identity: String): ByteArray {
