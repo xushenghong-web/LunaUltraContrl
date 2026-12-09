@@ -98,6 +98,7 @@ class MediaStoreArchiver(
 
     companion object {
         private const val TAG = "MediaStoreArchiver"
+        private const val DCIM_SUBDIR = "Insta360Download"
         private const val SUBDIR = "LunaAlbum"
         private const val BUFFER_BYTES = 64 * 1024
         private const val PENDING_ON = 1
@@ -106,7 +107,7 @@ class MediaStoreArchiver(
         /**
          * Maps FR-017 path preset + media kind to a scoped-storage-legal
          * MediaStore collection and relative path:
-         * - DCIM/LunaAlbum: photos → Images, videos → Video (both visible in gallery)
+         * - DCIM/Insta360Download: photos → Images, videos → Video (both visible in gallery)
          * - Movies/LunaAlbum: videos → Video/Movies; photos → Downloads (Android 10+
          *   forbids Images under Movies/, matching FR-017 "仅视频进系统相册")
          * - Download/LunaAlbum: all → Downloads (not shown in gallery)
@@ -129,11 +130,11 @@ class MediaStoreArchiver(
             else -> when (kind) {
                 MediaKind.VIDEO -> StoreTarget(
                     MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    "${Environment.DIRECTORY_DCIM}/$SUBDIR",
+                    "${Environment.DIRECTORY_DCIM}/$DCIM_SUBDIR",
                 )
                 MediaKind.PHOTO -> StoreTarget(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                    "${Environment.DIRECTORY_DCIM}/$SUBDIR",
+                    "${Environment.DIRECTORY_DCIM}/$DCIM_SUBDIR",
                 )
                 MediaKind.FILE -> StoreTarget(
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI,

@@ -48,7 +48,7 @@
     <!-- P2 设置 Tab -->
     <string name="settings_title">设置</string>
     <string name="label_path">素材下载路径</string>
-    <string name="path_dcim_name">DCIM/LunaAlbum</string>
+    <string name="path_dcim_name">DCIM/Insta360Download</string>
     <string name="path_dcim_sub">照片视频进系统相册（默认）</string>
     <string name="path_movies_name">Movies/LunaAlbum</string>
     <string name="path_movies_sub">仅视频进系统相册</string>
