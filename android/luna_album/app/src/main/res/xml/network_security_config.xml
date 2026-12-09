@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 相机文件服务走明文 HTTP（192.168.42.1:80，协议媒体库固有设计）；
+         仅放行相机单地址，其余域名保持默认禁明文。 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.42.1</domain>
+    </domain-config>
+</network-security-config>

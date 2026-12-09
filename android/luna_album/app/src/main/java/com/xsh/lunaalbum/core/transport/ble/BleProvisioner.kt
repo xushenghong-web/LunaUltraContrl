@@ -449,12 +449,24 @@ class BleProvisioner(private val context: Context) {
         val wifi: com.xsh.lunaalbum.core.protocol.WifiCredentials,
     )
 
+    /** Held GATT link of the last keep-open provisioning (fw 1.2.7 anchor experiment). */
+    @Volatile
+    private var heldSession: GattSession? = null
+
+    /**
+     * fw 1.2.7 field evidence (2026-12-09): the camera drops Wi-Fi/TCP clients
+     * exactly 5 s after connect when the BLE link is gone — the official app
+     * and OpenCine keep Bluetooth open through the whole session. [keepOpen]
+     * leaves the GATT link up; call [release] when the session ends.
+     */
     suspend fun provision(
         device: BluetoothDevice,
         identity: String,
         onStage: (Stage) -> Unit = {},
+        keepOpen: Boolean = false,
     ): Result {
         val session = GattSession(context)
+        if (keepOpen) heldSession = session
         try {
             L.i(TAG, "GATT connect start")
             session.connect(device)
@@ -512,8 +524,14 @@ class BleProvisioner(private val context: Context) {
             requireNotNull(wifi) { "No Wi-Fi credentials in reply" }
             return Result(info, wifi)
         } finally {
-            session.close()
+            if (!keepOpen) session.close()
         }
+    }
+
+    /** Drops the held GATT link (see [provision] keepOpen). */
+    fun release() {
+        heldSession?.close()
+        heldSession = null
     }
 
     companion object {

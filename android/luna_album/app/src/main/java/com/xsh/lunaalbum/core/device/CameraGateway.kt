@@ -1,5 +1,6 @@
 // Kotlin guideline compliant (android-kotlin-standard)
 package com.xsh.lunaalbum.core.device
+import com.xsh.lunaalbum.core.media.CameraFile
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -20,6 +21,12 @@ interface CameraGateway {
 
     /** FR-010 manual "reconnect now" while the banner shows reconnecting. */
     fun reconnect()
+
+    /**
+     * FR-004 file list (cmd 38, empty body — the nginx autoindex is off on
+     * fw 1.2.7). Fails when the session is down; callers fall back to HTTP.
+     */
+    suspend fun fileList(): Result<List<CameraFile>>
 
     fun shutdown()
 }

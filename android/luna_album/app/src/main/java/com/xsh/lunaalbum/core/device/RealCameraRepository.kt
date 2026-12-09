@@ -6,6 +6,8 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import com.xsh.lunaalbum.core.log.L
+import com.xsh.lunaalbum.core.media.CameraFile
+import com.xsh.lunaalbum.core.media.Ucd2ListParser
 import com.xsh.lunaalbum.core.prefs.IdentityStore
 import com.xsh.lunaalbum.core.transport.ble.BleCandidate
 import com.xsh.lunaalbum.core.transport.ble.BleException
@@ -87,10 +89,16 @@ class RealCameraRepository(
         }
     }
 
+    override suspend fun fileList(): Result<List<CameraFile>> {
+        val current = session ?: return Result.failure(IllegalStateException("no session"))
+        return suspendRunCatching { Ucd2ListParser.parse(current.fileListRaw()) }
+    }
+
     override fun shutdown() {
         stopped.set(true)
         connectJob?.cancel()
         session?.close()
+        provisioner.release()
         wifiLink.release()
         mutablePhase.value = AppPhase.Idle
     }
@@ -103,7 +111,12 @@ class RealCameraRepository(
             val candidate = scanForCamera()
             mutableSteps.value = mutableSteps.value.copy(s1 = StepState.Done, s2 = StepState.Active)
             val device = bluetoothDevice(candidate.address)
-            val result = provisioner.provision(device, identityStore.identity) { stage -> onProvisionStage(stage) }
+            val result = provisioner.provision(
+                device,
+                identityStore.identity,
+                onStage = { stage -> onProvisionStage(stage) },
+                keepOpen = true, // fw 1.2.7 anchor: BLE link must stay up for the TCP session
+            )
             identityStore.saveCredentials(result.wifi.ssid, result.wifi.password, result.device.firmware)
             mutableSteps.value = mutableSteps.value.copy(s4 = StepState.Done, s5 = StepState.Active)
             wifiLink.connectToCameraAp(result.wifi.ssid, result.wifi.password)
@@ -144,7 +157,7 @@ class RealCameraRepository(
         mutableControl.value = mutableControl.value.copy(firmware = credentials?.firmware.orEmpty())
         while (!stopped.get()) {
             val callbacks = sessionCallbacks()
-            val sessionOnce = CameraSession(identityStore.identity, tcp, io, callbacks)
+            val sessionOnce = CameraSession(identityStore.identity, tcp, io, callbacks, context.filesDir)
             session = sessionOnce
             val outcome = suspendRunCatching { sessionOnce.runOnce(callbacks) }
             outcome.onFailure { error ->
@@ -186,6 +199,7 @@ class RealCameraRepository(
         L.w(TAG, "provisioning failed ($key): ${error.message}")
         mutableSteps.value = mutableSteps.value.copy(connecting = false, errorKey = key)
         mutablePhase.value = AppPhase.Failed
+        provisioner.release()
         wifiLink.release()
     }
 

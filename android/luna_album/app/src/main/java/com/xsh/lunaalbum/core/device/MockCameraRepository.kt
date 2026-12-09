@@ -1,5 +1,7 @@
 // Kotlin guideline compliant (android-kotlin-standard)
 package com.xsh.lunaalbum.core.device
+import com.xsh.lunaalbum.core.media.CameraFile
+import com.xsh.lunaalbum.core.media.specFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -75,6 +77,9 @@ class MockCameraRepository(
             mutableNotices.tryEmit(CameraNotice.Reconnected)
         }
     }
+
+    /** Mock twin: the UI-SPEC catalog is served instantly (state timing lives in MockMediaMediator). */
+    override suspend fun fileList(): Result<List<CameraFile>> = Result.success(specFiles())
 
     override fun shutdown() = Unit
 

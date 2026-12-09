@@ -50,7 +50,7 @@ class AppContainer(
         if (mockMode) {
             MockMediaMediator(appScope)
         } else {
-            RealMediaMediator(app, appScope, Dispatchers.IO)
+            RealMediaMediator(app, gateway, appScope, Dispatchers.IO)
         }
     }
 

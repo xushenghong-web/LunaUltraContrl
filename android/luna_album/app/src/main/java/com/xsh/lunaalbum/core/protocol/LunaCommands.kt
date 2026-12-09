@@ -16,6 +16,7 @@ package com.xsh.lunaalbum.core.protocol
  */
 object Luna {
     const val CMD_GET_OPTIONS = 8
+    const val CMD_GET_FILEINFO_LIST = 38 // empty body → full list (fw 1.2.7 field-calibrated)
     const val CMD_CHECK_AUTHORIZATION = 39
     const val CMD_REQUEST_AUTHORIZATION = 86
     const val CMD_SET_ACCESS_CAMERA_FILE_STATE = 118

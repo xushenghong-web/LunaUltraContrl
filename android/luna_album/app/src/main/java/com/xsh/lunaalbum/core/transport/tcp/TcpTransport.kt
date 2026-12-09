@@ -53,16 +53,19 @@ class TcpTransport(
         val input = s.getInputStream()
         scope.launch {
             val buffer = ByteArray(READ_BUFFER)
+            L.i(TAG, "reader loop started (bound=${s.isBound}, connected=${s.isConnected})")
             try {
                 while (true) {
                     val count = input.read(buffer)
                     if (count < 0) {
+                        L.i(TAG, "reader: camera closed the connection (EOF)")
                         closed.emit(null) // camera closed the connection
                         break
                     }
                     inbound.emit(buffer.copyOf(count))
                 }
             } catch (error: IOException) {
+                L.w(TAG, "reader died: ${error.message}")
                 closed.emit(error)
             }
         }

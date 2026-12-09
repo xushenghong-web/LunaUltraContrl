@@ -3,6 +3,7 @@ package com.xsh.lunaalbum.core.media
 import android.content.ContentResolver
 import android.content.Context
 import android.provider.MediaStore
+import com.xsh.lunaalbum.core.device.CameraGateway
 import com.xsh.lunaalbum.core.log.L
 import com.xsh.lunaalbum.core.util.suspendRunCatching
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,6 +29,7 @@ import java.net.URL
  */
 class RealMediaMediator(
     context: Context,
+    private val gateway: CameraGateway,
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : MediaMediator {
@@ -49,15 +51,20 @@ class RealMediaMediator(
     override fun refresh() {
         mutableCatalog.value = MediaCatalogState(state = ListState.LOADING)
         scope.launch(io) {
-            val outcome = suspendRunCatching { fetchIndex() }
+            // Primary: cmd 38 over the UCD2 session (fw 1.2.7 closed the nginx
+            // autoindex — every directory path answers 403); nginx remains the
+            // fallback for older firmware.
+            val outcome = suspendRunCatching { gateway.fileList() }.getOrNull()
+                ?: suspendRunCatching { fetchIndex() }
             outcome.onSuccess { files ->
                 val resolved = resolveDownloadStates(files)
+                L.i(TAG, "catalog: ${resolved.size} files")
                 mutableCatalog.value = MediaCatalogState(
                     state = if (resolved.isEmpty()) ListState.EMPTY else ListState.OK,
                     files = resolved,
                 )
             }.onFailure { error ->
-                L.w(TAG, "index fetch failed: ${error.message}")
+                L.w(TAG, "catalog fetch failed: ${error.message}")
                 mutableCatalog.value = MediaCatalogState(state = ListState.EMPTY)
             }
         }
@@ -92,7 +99,10 @@ class RealMediaMediator(
             val code = connection.responseCode
             if (code != HTTP_OK) throw IOException("index HTTP $code (session gate: 401 without TCP)")
             val html = connection.inputStream.bufferedReader().use { it.readText() }
-            NginxIndexParser.parse(html, url.trimEnd('/'))
+            L.i(TAG, "index fetched: HTTP $code, ${html.length}B, head=${html.take(LOG_HEAD_CHARS)}")
+            val parsed = NginxIndexParser.parse(html, url.trimEnd('/'))
+            L.i(TAG, "index parsed: ${parsed.size} files")
+            parsed
         } finally {
             connection.disconnect()
         }
@@ -155,6 +165,7 @@ class RealMediaMediator(
         const val HTTP_TIMEOUT_MS = 10_000L
         const val HTTP_OK = 200
         const val SIZE_TOLERANCE_PCT = 3L
+        const val LOG_HEAD_CHARS = 300
         const val HUNDRED_PCT = 100L
     }
 }
