@@ -49,6 +49,7 @@ import com.xsh.lunaalbum.R
 import com.xsh.lunaalbum.core.device.CameraNotice
 import com.xsh.lunaalbum.core.di.AppContainer
 import com.xsh.lunaalbum.core.log.L
+import com.xsh.lunaalbum.core.media.MediaNotice
 import com.xsh.lunaalbum.core.ui.TestTags
 import com.xsh.lunaalbum.feature.album.AlbumScreen
 import com.xsh.lunaalbum.feature.album.AlbumUiState
@@ -72,7 +73,9 @@ fun AppRootContent(
     albumViewModel: AlbumViewModel = viewModel(
         factory = remember {
             viewModelFactory {
-                initializer { AlbumViewModel(container.gateway, container.settingsStore) }
+                initializer {
+                    AlbumViewModel(container.gateway, container.mediaMediator, container.settingsStore)
+                }
             }
         },
     ),
@@ -92,14 +95,7 @@ fun AppRootContent(
         L.breadcrumb("page ${if (selectedTab == TAB_ALBUM) "P1" else "P2"}")
     }
 
-    LaunchedEffect(Unit) {
-        container.gateway.notices.collect { notice ->
-            when (notice) {
-                CameraNotice.Reconnected ->
-                    snackbar.showSnackbar(context.getString(R.string.toast_reconnected))
-            }
-        }
-    }
+    SnackbarNotices(container = container, snackbar = snackbar)
 
     Box(modifier.fillMaxSize()) {
         Column(
@@ -117,6 +113,12 @@ fun AppRootContent(
                     onSelectToggle = albumViewModel::onSelectToggle,
                     onStorageToggle = albumViewModel::onStorageToggle,
                     onStrategyToggle = albumViewModel::onStrategyToggle,
+                    onSelectAll = albumViewModel::onSelectAll,
+                    onTileTap = albumViewModel::onTileTap,
+                    onTileLongPress = albumViewModel::onTileLongPress,
+                    onDragOver = albumViewModel::onDragOver,
+                    onDownload = albumViewModel::onDownload,
+                    onDeleteConfirm = albumViewModel::onDeleteConfirm,
                     onPickPath = settingsViewModel::onPickPath,
                     onPickStrategy = settingsViewModel::onPickStrategy,
                 )
@@ -130,7 +132,31 @@ fun AppRootContent(
     }
 }
 
+/** Gateway/media one-shot notices → snackbar (UI-SPEC toast actions). */
+@Composable
+private fun SnackbarNotices(container: AppContainer, snackbar: SnackbarHostState) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        container.gateway.notices.collect { notice ->
+            if (notice is CameraNotice.Reconnected) {
+                snackbar.showSnackbar(context.getString(R.string.toast_reconnected))
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        container.mediaMediator.notices.collect { notice ->
+            when (notice) {
+                MediaNotice.SavedToGallery ->
+                    snackbar.showSnackbar(context.getString(R.string.toast_saved_to_gallery))
+                MediaNotice.Deleted ->
+                    snackbar.showSnackbar(context.getString(R.string.toast_deleted))
+            }
+        }
+    }
+}
+
 /** Tab content switch with per-element breadcrumbs (engine `<el> <on>` format). */
+
 @Composable
 private fun TabHost(
     selectedTab: Int,
@@ -141,6 +167,12 @@ private fun TabHost(
     onSelectToggle: () -> Unit,
     onStorageToggle: () -> Unit,
     onStrategyToggle: () -> Unit,
+    onSelectAll: () -> Unit,
+    onTileTap: (String) -> Unit,
+    onTileLongPress: (String) -> Unit,
+    onDragOver: (Collection<String>, Boolean) -> Unit,
+    onDownload: () -> Unit,
+    onDeleteConfirm: () -> Unit,
     onPickPath: (String) -> Unit,
     onPickStrategy: (String) -> Unit,
 ) {
@@ -152,6 +184,12 @@ private fun TabHost(
             onSelectToggle = { L.breadcrumb("btn_select click"); onSelectToggle() },
             onStorageToggle = { L.breadcrumb("btn_storage click"); onStorageToggle() },
             onStrategyToggle = { L.breadcrumb("btn_strategy click"); onStrategyToggle() },
+            onSelectAll = { L.breadcrumb("btn_select_all click"); onSelectAll() },
+            onTileTap = { id: String -> L.breadcrumb("tile_$id click"); onTileTap(id) },
+            onTileLongPress = { id: String -> L.breadcrumb("tile_$id long"); onTileLongPress(id) },
+            onDragOver = onDragOver,
+            onDownload = { L.breadcrumb("btn_download click"); onDownload() },
+            onDeleteConfirm = { L.breadcrumb("dlg_delete_ok click"); onDeleteConfirm() },
         )
         else -> SettingsScreen(
             state = settingsState,

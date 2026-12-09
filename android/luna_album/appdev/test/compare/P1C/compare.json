@@ -1,0 +1,334 @@
+{
+ "device": "appdev\\test\\shots\\P1_connected_app_mock.png",
+ "design": "appdev\\test\\shots\\P1_connected_design.png",
+ "device_size": [
+  1080,
+  2400
+ ],
+ "design_size": [
+  1080,
+  2400
+ ],
+ "bars": {
+  "device_status_px": 107,
+  "device_nav_px": 48,
+  "design_status_px": 72,
+  "design_nav_px": 72,
+  "source": "dumpsys InsetsSource（status=107px nav=48px）"
+ },
+ "compare_area": {
+  "width": 1080,
+  "height": 2256
+ },
+ "ssim_global": 0.9143,
+ "threshold": 0.85,
+ "mean_color_diff": 6.63,
+ "color_threshold": 12.0,
+ "color_shift_cells": [
+  "r2c1",
+  "r3c2",
+  "r3c3",
+  "r4c1",
+  "r4c5",
+  "r5c1",
+  "r6c1",
+  "r6c3",
+  "r10c1",
+  "r10c2",
+  "r10c3",
+  "r10c4",
+  "r10c5",
+  "r11c1"
+ ],
+ "cell_threshold": 0.6,
+ "grid": "12x6",
+ "low_cells": [
+  {
+   "cell": "r2c1",
+   "ssim": 0.7778,
+   "color_diff": 14.43,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    180,
+    376,
+    360,
+    564
+   ],
+   "bbox_dp": [
+    60,
+    125,
+    120,
+    188
+   ]
+  },
+  {
+   "cell": "r3c2",
+   "ssim": 0.8975,
+   "color_diff": 12.56,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    360,
+    564,
+    540,
+    752
+   ],
+   "bbox_dp": [
+    120,
+    188,
+    180,
+    251
+   ]
+  },
+  {
+   "cell": "r3c3",
+   "ssim": 0.8628,
+   "color_diff": 14.45,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    540,
+    564,
+    720,
+    752
+   ],
+   "bbox_dp": [
+    180,
+    188,
+    240,
+    251
+   ]
+  },
+  {
+   "cell": "r4c1",
+   "ssim": 0.7309,
+   "color_diff": 18.24,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    180,
+    752,
+    360,
+    940
+   ],
+   "bbox_dp": [
+    60,
+    251,
+    120,
+    313
+   ]
+  },
+  {
+   "cell": "r4c5",
+   "ssim": 0.8162,
+   "color_diff": 13.71,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    900,
+    752,
+    1080,
+    940
+   ],
+   "bbox_dp": [
+    300,
+    251,
+    360,
+    313
+   ]
+  },
+  {
+   "cell": "r5c1",
+   "ssim": 0.8272,
+   "color_diff": 16.12,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    180,
+    940,
+    360,
+    1128
+   ],
+   "bbox_dp": [
+    60,
+    313,
+    120,
+    376
+   ]
+  },
+  {
+   "cell": "r6c1",
+   "ssim": 0.8695,
+   "color_diff": 13.36,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    180,
+    1128,
+    360,
+    1316
+   ],
+   "bbox_dp": [
+    60,
+    376,
+    120,
+    439
+   ]
+  },
+  {
+   "cell": "r6c3",
+   "ssim": 0.7985,
+   "color_diff": 15.87,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    540,
+    1128,
+    720,
+    1316
+   ],
+   "bbox_dp": [
+    180,
+    376,
+    240,
+    439
+   ]
+  },
+  {
+   "cell": "r10c1",
+   "ssim": 0.8175,
+   "color_diff": 12.37,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    180,
+    1880,
+    360,
+    2068
+   ],
+   "bbox_dp": [
+    60,
+    627,
+    120,
+    689
+   ]
+  },
+  {
+   "cell": "r10c2",
+   "ssim": 0.7693,
+   "color_diff": 16.46,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    360,
+    1880,
+    540,
+    2068
+   ],
+   "bbox_dp": [
+    120,
+    627,
+    180,
+    689
+   ]
+  },
+  {
+   "cell": "r10c3",
+   "ssim": 0.779,
+   "color_diff": 16.54,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    540,
+    1880,
+    720,
+    2068
+   ],
+   "bbox_dp": [
+    180,
+    627,
+    240,
+    689
+   ]
+  },
+  {
+   "cell": "r10c4",
+   "ssim": 0.7798,
+   "color_diff": 15.06,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    720,
+    1880,
+    900,
+    2068
+   ],
+   "bbox_dp": [
+    240,
+    627,
+    300,
+    689
+   ]
+  },
+  {
+   "cell": "r10c5",
+   "ssim": 0.7948,
+   "color_diff": 15.34,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    900,
+    1880,
+    1080,
+    2068
+   ],
+   "bbox_dp": [
+    300,
+    627,
+    360,
+    689
+   ]
+  },
+  {
+   "cell": "r11c1",
+   "ssim": 0.8004,
+   "color_diff": 13.09,
+   "reasons": [
+    "color_shift"
+   ],
+   "bbox_design_px": [
+    180,
+    2068,
+    360,
+    2256
+   ],
+   "bbox_dp": [
+    60,
+    689,
+    120,
+    752
+   ]
+  }
+ ],
+ "verdict": "review",
+ "note": "verdict 是像素/色差线索；最终判定须由模型按 UI-SPEC 与 fidelity-rules（含 shape_mismatch）做语义核对",
+ "outputs": {
+  "heatmap": "appdev\\test\\compare\\P1C\\diff_heatmap.png",
+  "side_by_side": "appdev\\test\\compare\\P1C\\side_by_side.png",
+  "json": "appdev\\test\\compare\\P1C\\compare.json"
+ }
+}

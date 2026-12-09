@@ -5,6 +5,9 @@ import com.xsh.lunaalbum.core.device.CameraGateway
 import com.xsh.lunaalbum.core.device.MockCameraRepository
 import com.xsh.lunaalbum.core.device.RealCameraRepository
 import com.xsh.lunaalbum.core.log.L
+import com.xsh.lunaalbum.core.media.MediaMediator
+import com.xsh.lunaalbum.core.media.MockMediaMediator
+import com.xsh.lunaalbum.core.media.RealMediaMediator
 import com.xsh.lunaalbum.core.prefs.IdentityStore
 import com.xsh.lunaalbum.core.wifi.WifiLink
 import kotlinx.coroutines.CoroutineScope
@@ -39,6 +42,15 @@ class AppContainer(
             MockCameraRepository(appScope)
         } else {
             RealCameraRepository(app, appScope, Dispatchers.IO, identityStore, wifiLink)
+        }
+    }
+
+    /** Media layer twin of the gateway: mock script vs nginx index + MediaStore. */
+    val mediaMediator: MediaMediator by lazy {
+        if (mockMode) {
+            MockMediaMediator(appScope)
+        } else {
+            RealMediaMediator(app, appScope, Dispatchers.IO)
         }
     }
 
