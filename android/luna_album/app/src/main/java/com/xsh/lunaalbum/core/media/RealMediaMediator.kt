@@ -86,7 +86,8 @@ class RealMediaMediator(
                 ?: suspendRunCatching { fetchIndex() }
             outcome.onSuccess { files ->
                 val resolved = resolveDownloadStates(files)
-                L.i(TAG, "catalog: ${resolved.size} files")
+                val downloadedCount = resolved.count { it.status == DownloadStatus.Downloaded }
+                L.i(TAG, "catalog: ${resolved.size} files ($downloadedCount downloaded)")
                 mutableCatalog.value = MediaCatalogState(
                     state = if (resolved.isEmpty()) ListState.EMPTY else ListState.OK,
                     files = resolved,
@@ -142,11 +143,21 @@ class RealMediaMediator(
     override suspend fun loadThumbnail(file: CameraFile): Bitmap? = thumbnailStore.load(file)
 
     override suspend fun resolveLocalMediaUri(file: CameraFile): Uri? = withContext(io) {
-        val collection = when (file.kind) {
-            MediaKind.PHOTO -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-            MediaKind.VIDEO -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-            MediaKind.FILE -> MediaStore.Files.getContentUri("external")
+        val collections = when (file.kind) {
+            MediaKind.PHOTO -> listOf(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                MediaStore.Files.getContentUri("external"),
+            )
+            MediaKind.VIDEO -> listOf(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                MediaStore.Files.getContentUri("external"),
+            )
+            MediaKind.FILE -> listOf(MediaStore.Files.getContentUri("external"))
         }
+        collections.firstNotNullOfOrNull { queryLocalUri(it, file) }
+    }
+
+    private fun queryLocalUri(collection: Uri, file: CameraFile): Uri? {
         val selection = "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${MediaStore.MediaColumns.IS_PENDING} = 0"
         val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.SIZE)
         var resolved: Uri? = null
@@ -161,7 +172,7 @@ class RealMediaMediator(
                 }
             }
         }
-        resolved
+        return resolved
     }
 
     // ---- download worker -----------------------------------------------------
@@ -391,24 +402,40 @@ class RealMediaMediator(
 
     private fun queryMediaSizes(names: List<String>): Map<String, Long> {
         if (names.isEmpty()) return emptyMap()
-        val placeholders = List(names.size) { "?" }.joinToString(",")
-        val selection = "${MediaStore.MediaColumns.DISPLAY_NAME} IN ($placeholders) " +
-            "AND ${MediaStore.MediaColumns.IS_PENDING} = 0"
         val result = mutableMapOf<String, Long>()
-        resolver.query(
+        val collections = listOf(
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
             MediaStore.Files.getContentUri("external"),
-            arrayOf(MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE),
-            selection,
-            names.toTypedArray(),
-            null,
-        )?.use { cursor ->
-            val nameIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
-            val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
-            while (cursor.moveToNext()) {
-                result[cursor.getString(nameIndex)] = cursor.getLong(sizeIndex)
+        )
+        names.chunked(MEDIA_QUERY_CHUNK).forEach { chunk ->
+            val placeholders = List(chunk.size) { "?" }.joinToString(",")
+            val selection = "${MediaStore.MediaColumns.DISPLAY_NAME} IN ($placeholders) " +
+                "AND ${MediaStore.MediaColumns.IS_PENDING} = 0"
+            val args = chunk.toTypedArray()
+            collections.forEach { collection ->
+                collectCollectionSizes(collection, selection, args, result)
             }
         }
         return result
+    }
+
+    private fun collectCollectionSizes(
+        collection: Uri,
+        selection: String,
+        args: Array<String>,
+        out: MutableMap<String, Long>,
+    ) {
+        val projection = arrayOf(MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE)
+        resolver.query(collection, projection, selection, args, null)?.use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
+            val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
+            while (cursor.moveToNext()) {
+                val name = cursor.getString(nameIndex) ?: continue
+                val size = cursor.getLong(sizeIndex)
+                if (size > 0L) out[name] = size
+            }
+        }
     }
 
     private fun withinTolerance(expected: Long, stored: Long): Boolean {
@@ -439,6 +466,7 @@ class RealMediaMediator(
         const val AUTO_DISMISS_MS = 2_000L
         const val SIZE_TOLERANCE_PCT = 3L
         const val HUNDRED_PCT = 100L
+        const val MEDIA_QUERY_CHUNK = 200
         const val LABEL_DONE = "完成"
         const val LABEL_ALL_DONE = "全部传输完成"
         const val LABEL_FAILED = "失败"

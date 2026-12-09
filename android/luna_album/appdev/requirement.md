@@ -15,7 +15,7 @@
 | application_id | com.xsh.lunaalbum | 包名，全小写，确定后不改 |
 | code | LunaAlbum | ASCII，APK 文件名前缀 |
 | req_version | R1.4 | 需求基线版本 |
-| versionName / versionCode | 1.0.0 / 1 | versionCode 只增不减 |
+| versionName / versionCode | 1.0.1 / 2 | versionCode 只增不减 |
 | 目标设备 | OPPO Ace2 (PDHM00) + Android 13 (SDK 33)，1080x2400 @480dpi | AC-UI-01 验收机，adb 序列号 2e304d68 |
 | 屏幕基准 | 360x800dp（@3x = 1080x2400） | 与真机 dp 尺寸完全一致 |
 | 横竖屏 | 竖屏为主，列表网格自适应列数 | 相册浏览场景 |

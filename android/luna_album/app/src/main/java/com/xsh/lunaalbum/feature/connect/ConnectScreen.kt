@@ -36,7 +36,6 @@ import com.xsh.lunaalbum.core.device.FailureKeys
 import com.xsh.lunaalbum.core.device.ProvisionSteps
 import com.xsh.lunaalbum.core.device.StepState
 import com.xsh.lunaalbum.core.ui.TestTags
-import com.xsh.lunaalbum.core.ui.theme.Accent
 import com.xsh.lunaalbum.core.ui.theme.DotPending
 import com.xsh.lunaalbum.core.ui.theme.LunaAlbumTheme
 import com.xsh.lunaalbum.core.ui.theme.Primary
@@ -170,8 +169,7 @@ private fun StepRow(tag: String, name: String, state: StepState) {
 
 private fun stepColor(state: StepState): Color = when (state) {
     StepState.Pending -> DotPending
-    StepState.Active -> Accent
-    StepState.Done -> Primary
+    StepState.Active, StepState.Done -> Primary
 }
 
 @Composable

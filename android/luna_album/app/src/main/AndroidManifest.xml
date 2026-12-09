@@ -17,6 +17,13 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- INTERNET: 相机 TCP 6666 会话 + HTTP 80 文件下载（FR-003/007/008） -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- MediaStore 已下载识别（FR-014）：重装或换签名后旧文件 owner_package_name 清空，
+         需媒体只读权限才能匹配系统相册里已存在的素材 -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
 
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
 

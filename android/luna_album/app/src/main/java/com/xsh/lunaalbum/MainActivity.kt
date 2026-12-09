@@ -31,13 +31,14 @@ import com.xsh.lunaalbum.ui.AppRootContent
 class MainActivity : ComponentActivity() {
 
     private var pendingOnGranted: (() -> Unit)? = null
+    private var mediaPermissionPrompted: Boolean = false
 
     private val permissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-            val granted = grants.values.all { it }
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            val connectGranted = hasPermissions(connectPermissions())
             val callback = pendingOnGranted
             pendingOnGranted = null
-            if (granted) callback?.invoke()
+            if (connectGranted) callback?.invoke()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,20 +74,35 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Runs [onGranted] immediately when permissions are in, else asks first. */
+    /**
+     * Runs [onGranted] once BLE/location permissions are granted. Also requests
+     * media read permissions once so MediaStore recognizes files downloaded
+     * before a reinstall (FR-014) without blocking connection if denied.
+     */
     private fun ensurePermissions(onGranted: () -> Unit) {
-        val allGranted = requiredPermissions().all {
-            ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+        val missingConnect = connectPermissions().filterNot(::isPermissionGranted)
+        val missingMedia = if (mediaPermissionPrompted) {
+            emptyList()
+        } else {
+            mediaPermissions().filterNot(::isPermissionGranted)
         }
-        if (allGranted) {
+        val toRequest = (missingConnect + missingMedia).distinct()
+        if (toRequest.isEmpty()) {
             onGranted()
         } else {
+            if (missingMedia.isNotEmpty()) mediaPermissionPrompted = true
             pendingOnGranted = onGranted
-            permissionLauncher.launch(requiredPermissions())
+            permissionLauncher.launch(toRequest.toTypedArray())
         }
     }
 
-    private fun requiredPermissions(): Array<String> =
+    private fun hasPermissions(permissions: Array<String>): Boolean =
+        permissions.all(::isPermissionGranted)
+
+    private fun isPermissionGranted(permission: String): Boolean =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun connectPermissions(): Array<String> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             arrayOf(
                 Manifest.permission.BLUETOOTH_SCAN,
@@ -95,6 +111,16 @@ class MainActivity : ComponentActivity() {
             )
         } else {
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+
+    private fun mediaPermissions(): Array<String> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(
+                Manifest.permission.READ_MEDIA_IMAGES,
+                Manifest.permission.READ_MEDIA_VIDEO,
+            )
+        } else {
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
 
     private companion object {
