@@ -35,6 +35,13 @@ class IdentityStore(context: Context) {
         return SavedCredentials(ssid, password, prefs.getString(KEY_FIRMWARE, null).orEmpty())
     }
 
+    fun saveBleAddress(address: String) {
+        if (address.isBlank()) return
+        prefs.edit().putString(KEY_BLE_ADDRESS, address.uppercase()).apply()
+    }
+
+    fun lastBleAddress(): String? = prefs.getString(KEY_BLE_ADDRESS, null)?.takeIf { it.isNotBlank() }
+
     private fun createIdentity(): String {
         // randomUUID already yields canonical uppercase-insensitive hex; format
         // it through UUID to normalize, then uppercase like the reference tool.
@@ -51,5 +58,6 @@ class IdentityStore(context: Context) {
         const val KEY_SSID = "wifi_ssid"
         const val KEY_PASSWORD = "wifi_password"
         const val KEY_FIRMWARE = "firmware"
+        const val KEY_BLE_ADDRESS = "ble_address"
     }
 }

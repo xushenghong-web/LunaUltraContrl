@@ -123,6 +123,9 @@ class GattSession(private val context: Context) {
                         BluetoothProfile.STATE_CONNECTED ->
                             if (status == BluetoothGatt.GATT_SUCCESS) {
                                 connectedDeferred.complete(Unit)
+                                // Request shorter BLE connection interval (7.5–15ms) to speed up
+                                // service discovery, MTU negotiation, and provisioning commands.
+                                g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
                                 g.discoverServices()
                             } else {
                                 fail(BleException("GATT status $status"))
@@ -539,26 +542,45 @@ class BleProvisioner(private val context: Context) {
         const val AUTH_STATUS_NEW_IDENTITY = 1L
         const val TAG = "BleProvisioner"
 
-        /** BLE scan callback; collects BE80 advertisers until [scan] closes it. */
+        /** BLE scan callback; stops early once a matching camera advertises. */
         fun scanOnce(
             context: Context,
             durationMs: Long,
+            preferredAddress: String? = null,
             onResult: (List<BleCandidate>) -> Unit,
-        ): ScannerHandle = ScannerHandle(context, durationMs, onResult)
+        ): ScannerHandle = ScannerHandle(
+            context = context,
+            durationMs = durationMs,
+            preferredAddress = preferredAddress,
+            onResult = onResult,
+        )
     }
 }
 
-/** Starts/stops a BLE scan; owns the callback lifecycle. */
+/**
+ * Starts/stops a BLE scan; owns the callback lifecycle.
+ *
+ * Stops immediately when [preferredAddress] (last connected camera) is seen, or
+ * after a brief [settleDelayMs] window once any BE80 camera advertises so
+ * multiple nearby cameras can still be ranked by RSSI without waiting the full
+ * [durationMs] fallback timeout.
+ */
 @SuppressLint("MissingPermission")
 class ScannerHandle(
     context: Context,
     private val durationMs: Long,
+    private val preferredAddress: String? = null,
+    private val settleDelayMs: Long = DEFAULT_SETTLE_DELAY_MS,
     private val onResult: (List<BleCandidate>) -> Unit,
 ) {
     private val bluetooth = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
     private val scanner = bluetooth.adapter?.bluetoothLeScanner
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private val seen = LinkedHashMap<String, BleCandidate>()
     private val done = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val settleScheduled = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val timeoutRunnable = Runnable { finish() }
+    private val settleRunnable = Runnable { finish() }
 
     // declared BEFORE init: the initializer starts the scan with this callback
     private val scanCallback = object : android.bluetooth.le.ScanCallback() {
@@ -575,6 +597,13 @@ class ScannerHandle(
                     result.rssi,
                 )
             }
+            if (preferredAddress != null && address.equals(preferredAddress, ignoreCase = true)) {
+                L.i(TAG, "BLE scan matched cached camera $address, stopping early")
+                finish()
+            } else if (settleScheduled.compareAndSet(false, true)) {
+                L.i(TAG, "BLE scan found $address, settling ${settleDelayMs}ms")
+                handler.postDelayed(settleRunnable, settleDelayMs)
+            }
         }
     }
 
@@ -586,13 +615,20 @@ class ScannerHandle(
             .setScanMode(android.bluetooth.le.ScanSettings.SCAN_MODE_LOW_LATENCY)
             .build()
         scanner?.startScan(listOf(filter), settings, scanCallback)
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ finish() }, durationMs)
+        handler.postDelayed(timeoutRunnable, durationMs)
     }
 
     /** Stops the scan and reports candidates sorted by RSSI (strongest first). */
     fun finish() {
         if (!done.compareAndSet(false, true)) return
+        handler.removeCallbacks(timeoutRunnable)
+        handler.removeCallbacks(settleRunnable)
         runCatching { scanner?.stopScan(scanCallback) }
         onResult(seen.values.sortedByDescending { it.rssi })
+    }
+
+    private companion object {
+        const val TAG = "BleScanner"
+        const val DEFAULT_SETTLE_DELAY_MS = 300L
     }
 }

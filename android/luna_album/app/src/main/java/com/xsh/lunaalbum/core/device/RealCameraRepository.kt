@@ -112,8 +112,11 @@ class RealCameraRepository(
 
     private suspend fun runProvisioning() {
         mutableSteps.value = ProvisionSteps(s1 = StepState.Active, connecting = true)
+        val startedAtMs = android.os.SystemClock.elapsedRealtime()
         val outcome = suspendRunCatching {
             val candidate = scanForCamera()
+            val scanElapsedMs = android.os.SystemClock.elapsedRealtime() - startedAtMs
+            L.i(TAG, "BLE scan hit ${candidate.address} in ${scanElapsedMs}ms")
             mutableSteps.value = mutableSteps.value.copy(s1 = StepState.Done, s2 = StepState.Active)
             val device = bluetoothDevice(candidate.address)
             val result = provisioner.provision(
@@ -122,6 +125,7 @@ class RealCameraRepository(
                 onStage = { stage -> onProvisionStage(stage) },
                 keepOpen = true, // fw 1.2.7 anchor: BLE link must stay up for the TCP session
             )
+            identityStore.saveBleAddress(candidate.address)
             identityStore.saveCredentials(result.wifi.ssid, result.wifi.password, result.device.firmware)
             mutableSteps.value = mutableSteps.value.copy(s4 = StepState.Done, s5 = StepState.Active)
             wifiLink.connectToCameraAp(result.wifi.ssid, result.wifi.password)
@@ -145,9 +149,14 @@ class RealCameraRepository(
     }
 
     private suspend fun scanForCamera(): BleCandidate {
+        val preferredAddress = identityStore.lastBleAddress()
         val candidates = withTimeout(SCAN_TOTAL_TIMEOUT_MS) {
             suspendCancellableCoroutine<List<BleCandidate>> { continuation ->
-                val handle = ScannerHandle(context, SCAN_DURATION_MS) { found ->
+                val handle = ScannerHandle(
+                    context = context,
+                    durationMs = SCAN_DURATION_MS,
+                    preferredAddress = preferredAddress,
+                ) { found ->
                     if (continuation.isActive) continuation.resume(found)
                 }
                 continuation.invokeOnCancellation { handle.finish() }
