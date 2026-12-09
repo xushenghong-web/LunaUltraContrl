@@ -1,0 +1,66 @@
+// Kotlin guideline compliant (android-kotlin-standard)
+package com.xsh.lunaalbum.core.device
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * UI-facing gateway to the camera: provisioning orchestration and connection
+ * state (the album app has no capture/gimbal controls — media listing and
+ * transfer join as their own layer in Stage 2). The real implementation
+ * drives BLE bootstrap + Wi-Fi join + TCP session; the mock reproduces the
+ * UI-SPEC oracle script for `am start --ez aad_mock true` (debug builds only).
+ */
+interface CameraGateway {
+    val phase: StateFlow<AppPhase>
+    val steps: StateFlow<ProvisionSteps>
+    val control: StateFlow<ControlState>
+    val notices: SharedFlow<CameraNotice>
+
+    fun connect()
+
+    /** FR-010 manual "reconnect now" while the banner shows reconnecting. */
+    fun reconnect()
+
+    fun shutdown()
+}
+
+/** High-level app phase; P1 shows Idle/Provisioning/Failed, Connected when up. */
+enum class AppPhase { Idle, Provisioning, Connected, Reconnecting, Failed }
+
+enum class StepState { Pending, Active, Done }
+
+/** P1 five-step pipeline state (UI-SPEC s1..s5 via data-when dots). */
+data class ProvisionSteps(
+    val s1: StepState = StepState.Pending,
+    val s2: StepState = StepState.Pending,
+    val s3: StepState = StepState.Pending,
+    val s4: StepState = StepState.Pending,
+    val s5: StepState = StepState.Pending,
+    val connecting: Boolean = false,
+    val errorKey: String? = null,
+)
+
+/** P1 status bar state; mirrors UI-SPEC states.P1 vars. Link text is
+ *  composed from string resources by the UI (connected vs reconnecting). */
+data class ControlState(
+    val firmware: String = "",
+    val offline: Boolean = false,
+)
+
+/** One-shot user-visible outcomes; ViewModels map them to strings. */
+sealed interface CameraNotice {
+    data object Reconnected : CameraNotice
+}
+
+/** Stable failure keys; strings.xml maps them to user text. */
+object FailureKeys {
+    const val BLE_SCAN = "err_ble_scan"
+    const val BLE_GATT = "err_ble_gatt"
+    const val KEY_EXCHANGE = "err_key_exchange"
+    const val NEED_CONFIRM = "err_need_confirm"
+    const val AUTH_REJECTED = "err_auth_rejected"
+    const val NO_CREDENTIALS = "err_no_credentials"
+    const val WIFI_CONNECT = "err_wifi_connect"
+    const val TCP_CONNECT = "err_tcp_connect"
+    const val PERMISSION = "err_permission"
+}

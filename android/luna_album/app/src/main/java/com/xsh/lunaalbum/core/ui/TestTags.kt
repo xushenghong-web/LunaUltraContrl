@@ -1,0 +1,59 @@
+// Kotlin guideline compliant (android-kotlin-standard)
+package com.xsh.lunaalbum.core.ui
+
+/**
+ * testTag registry — verbatim from UI-SPEC elements[].testTag
+ * (android-app-builder rule 4 / html-to-compose.md §3). Grid tile tags are
+ * composed per file id (`tile_f1`, …) when the catalog layer lands (Stage 2).
+ */
+object TestTags {
+    // ---- 底部双 Tab（__tabs__ 常驻） ----
+    const val TABBAR = "com.xsh.lunaalbum:id/tabbar"
+    const val BTN_TAB_ALBUM = "com.xsh.lunaalbum:id/btn_tab_album"
+    const val BTN_TAB_SETTINGS = "com.xsh.lunaalbum:id/btn_tab_settings"
+
+    // ---- P1 相册 Tab：连接卡片（disconnected/connecting） ----
+    const val PAGE_P1 = "com.xsh.lunaalbum:id/page_P1"
+    const val CONN_TITLE = "com.xsh.lunaalbum:id/conn_title"
+    const val DEVICE_CARD = "com.xsh.lunaalbum:id/device_card"
+    const val DEVICE_NAME = "com.xsh.lunaalbum:id/device_name"
+    const val DEVICE_SUB = "com.xsh.lunaalbum:id/device_sub"
+    const val STEPS_CARD = "com.xsh.lunaalbum:id/steps_card"
+    const val STEP_1 = "com.xsh.lunaalbum:id/step_1"
+    const val STEP_2 = "com.xsh.lunaalbum:id/step_2"
+    const val STEP_3 = "com.xsh.lunaalbum:id/step_3"
+    const val STEP_4 = "com.xsh.lunaalbum:id/step_4"
+    const val STEP_5 = "com.xsh.lunaalbum:id/step_5"
+    const val BTN_CONNECT = "com.xsh.lunaalbum:id/btn_connect"
+    const val CONN_ERROR = "com.xsh.lunaalbum:id/conn_error"
+    const val CONN_HINT = "com.xsh.lunaalbum:id/conn_hint"
+
+    // ---- P1 相册 Tab：媒体库（connected/offline） ----
+    const val LINK_DOT = "com.xsh.lunaalbum:id/link_dot"
+    const val LINK_DOT_BAD = "com.xsh.lunaalbum:id/link_dot_bad"
+    const val LINK_TEXT = "com.xsh.lunaalbum:id/link_text"
+    const val BTN_RECONNECT = "com.xsh.lunaalbum:id/btn_reconnect"
+    const val FILE_COUNT = "com.xsh.lunaalbum:id/file_count"
+    const val BTN_SELECT = "com.xsh.lunaalbum:id/btn_select"
+    const val BTN_STORAGE = "com.xsh.lunaalbum:id/btn_storage"
+    const val BTN_STRATEGY = "com.xsh.lunaalbum:id/btn_strategy"
+    const val LIST_LOADING = "com.xsh.lunaalbum:id/list_loading"
+    const val LIST_EMPTY = "com.xsh.lunaalbum:id/list_empty"
+
+    // ---- P2 设置 Tab ----
+    const val PAGE_P2 = "com.xsh.lunaalbum:id/page_P2"
+    const val SETTINGS_TITLE = "com.xsh.lunaalbum:id/settings_title"
+    const val CARD_PATH = "com.xsh.lunaalbum:id/card_path"
+    const val LABEL_PATH = "com.xsh.lunaalbum:id/label_path"
+    const val PATH_DCIM = "com.xsh.lunaalbum:id/path_dcim"
+    const val PATH_MOVIES = "com.xsh.lunaalbum:id/path_movies"
+    const val PATH_DOWNLOAD = "com.xsh.lunaalbum:id/path_download"
+    const val CARD_STRATEGY = "com.xsh.lunaalbum:id/card_strategy"
+    const val LABEL_STRATEGY = "com.xsh.lunaalbum:id/label_strategy"
+    const val OPT_PROXY = "com.xsh.lunaalbum:id/opt_proxy"
+    const val OPT_RAW = "com.xsh.lunaalbum:id/opt_raw"
+    const val CARD_ABOUT = "com.xsh.lunaalbum:id/card_about"
+    const val LABEL_ABOUT = "com.xsh.lunaalbum:id/label_about"
+    const val ABOUT_VERSION = "com.xsh.lunaalbum:id/about_version"
+    const val ABOUT_CONN = "com.xsh.lunaalbum:id/about_conn"
+}

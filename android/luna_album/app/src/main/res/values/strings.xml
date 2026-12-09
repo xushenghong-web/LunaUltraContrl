@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Luna 相册</string>
+
+    <!-- P1 相册 Tab：连接卡片 -->
+    <string name="conn_title">Luna 相册</string>
+    <string name="device_name">Insta360 Luna Ultra</string>
+    <string name="device_sub">BLE 引导配网 · 相册导入下载</string>
+    <string name="step_scan">扫描相机 BLE</string>
+    <string name="step_keyx">BLE 密钥交换</string>
+    <string name="step_confirm">相机屏幕确认授权</string>
+    <string name="step_wifi">读取 Wi-Fi 凭据</string>
+    <string name="step_tcp">接入相机网络 · 建立控制会话</string>
+    <string name="btn_connect_start">开始连接</string>
+    <string name="btn_connect_running">连接中…</string>
+    <string name="btn_connect_retry">重新连接</string>
+    <string name="conn_hint">首次使用需在相机屏幕上确认授权</string>
+
+    <!-- P1 相册 Tab：媒体库状态条 + 工具行 -->
+    <string name="link_connected">已连接 · Luna Ultra</string>
+    <string name="link_offline">连接断开 · 重连中…</string>
+    <string name="btn_reconnect">立即重连</string>
+    <string name="list_loading">正在读取文件列表…</string>
+    <string name="btn_select">选择</string>
+    <string name="btn_select_cancel">取消</string>
+    <string name="btn_storage_internal">内置存储</string>
+    <string name="btn_storage_sd">SD 卡</string>
+    <string name="btn_strategy_raw">下载原片</string>
+    <string name="btn_strategy_proxy">下载代理</string>
+
+    <!-- 底部双 Tab -->
+    <string name="tab_album">相册</string>
+    <string name="tab_settings">设置</string>
+
+    <!-- P2 设置 Tab -->
+    <string name="settings_title">设置</string>
+    <string name="label_path">素材下载路径</string>
+    <string name="path_dcim_name">DCIM/LunaAlbum</string>
+    <string name="path_dcim_sub">照片视频进系统相册（默认）</string>
+    <string name="path_movies_name">Movies/LunaAlbum</string>
+    <string name="path_movies_sub">仅视频进系统相册</string>
+    <string name="path_download_name">Download/LunaAlbum</string>
+    <string name="path_download_sub">不进系统相册，文件管理器可见</string>
+    <string name="label_strategy">视频下载默认</string>
+    <string name="opt_raw_name">原片优先</string>
+    <string name="opt_raw_sub">直接下载原始视频（默认）</string>
+    <string name="opt_proxy_name">代理优先</string>
+    <string name="opt_proxy_sub">先下载 720p 代理</string>
+    <string name="label_about">关于</string>
+    <string name="about_version">Luna 相册 1.0.0</string>
+    <string name="about_conn">Insta360 Luna Ultra · Wi-Fi 直连</string>
+
+    <!-- 一次性事件 toast -->
+    <string name="toast_reconnected">已重连</string>
+
+    <!-- 错误文案（AppError → 用户可见） -->
+    <string name="err_ble_scan">未发现相机 BLE 广播：请确认相机已开机且手机蓝牙已开启</string>
+    <string name="err_ble_gatt">BLE 连接失败：GATT 指纹不符或连接超时</string>
+    <string name="err_key_exchange">密钥交换失败：相机未提供 scheme 3 加密</string>
+    <string name="err_need_confirm">等待机主在相机屏幕上确认授权（120 秒内）</string>
+    <string name="err_auth_rejected">相机拒绝了授权请求</string>
+    <string name="err_no_credentials">未读取到 Wi-Fi 凭据</string>
+    <string name="err_wifi_connect">接入相机 Wi-Fi 失败：请在系统弹窗中确认连接</string>
+    <string name="err_tcp_connect">控制会话建立失败：相机无响应或授权未通过；若 Insta360 官方 app 正连接相机，请先退出它</string>
+    <string name="err_permission">缺少蓝牙/定位权限，无法开始</string>
+</resources>
