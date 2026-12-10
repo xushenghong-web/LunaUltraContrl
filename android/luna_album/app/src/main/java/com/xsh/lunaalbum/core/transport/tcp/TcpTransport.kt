@@ -43,6 +43,7 @@ class TcpTransport(
         try {
             s.connect(InetSocketAddress(host, port), connectTimeoutMs.toInt())
             s.tcpNoDelay = true
+            s.soTimeout = READ_TIMEOUT_MS
         } catch (error: IOException) {
             suspendRunCatching { s.close() }
             throw IOException("TCP connect $host:$port failed: ${error.message}", error)
@@ -110,6 +111,7 @@ class TcpTransport(
     private companion object {
         const val TAG = "TcpTransport"
         const val CONNECT_TIMEOUT_MS = 6_000L
+        const val READ_TIMEOUT_MS = 6_000
         const val SEND_TIMEOUT_MS = 5_000L
         const val READ_BUFFER = 65536
         const val FLOW_BUFFER = 64

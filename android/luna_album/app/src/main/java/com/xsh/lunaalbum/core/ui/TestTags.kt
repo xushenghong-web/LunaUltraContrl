@@ -27,6 +27,9 @@ object TestTags {
     const val BTN_CONNECT = "com.xsh.lunaalbum:id/btn_connect"
     const val CONN_ERROR = "com.xsh.lunaalbum:id/conn_error"
     const val CONN_HINT = "com.xsh.lunaalbum:id/conn_hint"
+    const val VPN_DIALOG = "com.xsh.lunaalbum:id/vpn_dialog"
+    const val BTN_VPN_SETTINGS = "com.xsh.lunaalbum:id/btn_vpn_settings"
+    const val BTN_VPN_OK = "com.xsh.lunaalbum:id/btn_vpn_ok"
 
     // ---- P1 相册 Tab：媒体库（connected/offline） ----
     const val LINK_DOT = "com.xsh.lunaalbum:id/link_dot"

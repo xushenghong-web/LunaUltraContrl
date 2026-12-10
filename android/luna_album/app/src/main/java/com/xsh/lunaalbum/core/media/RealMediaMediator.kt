@@ -75,13 +75,15 @@ class RealMediaMediator(
     private var activeFilePct = 0
     private var workerJob: Job? = null
     private var dismissJob: Job? = null
+    private var refreshJob: Job? = null
 
     @Volatile
     private var sdCard = false
 
     override fun refresh() {
+        refreshJob?.cancel()
         mutableCatalog.value = MediaCatalogState(state = ListState.LOADING)
-        scope.launch(io) {
+        refreshJob = scope.launch(io) {
             val outcome = suspendRunCatching { gateway.fileList() }.getOrNull()
                 ?: suspendRunCatching { fetchIndex() }
             outcome.onSuccess { files ->
@@ -97,6 +99,12 @@ class RealMediaMediator(
                 mutableCatalog.value = MediaCatalogState(state = ListState.EMPTY)
             }
         }
+    }
+
+    override fun clear() {
+        refreshJob?.cancel()
+        refreshJob = null
+        mutableCatalog.value = MediaCatalogState(state = ListState.EMPTY, files = emptyList())
     }
 
     override fun setLocation(sd: Boolean) {

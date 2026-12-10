@@ -1,5 +1,6 @@
 // Kotlin guideline compliant (android-kotlin-standard)
 package com.xsh.lunaalbum.core.wifi
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -21,6 +22,7 @@ import kotlinx.coroutines.withTimeout
  */
 class WifiLink(private val context: Context) {
 
+    @Volatile
     private var activeNetwork: Network? = null
     private var activeCallback: ConnectivityManager.NetworkCallback? = null
 
@@ -48,11 +50,28 @@ class WifiLink(private val context: Context) {
             val result = CompletableDeferred<Network>()
             val callback = object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    result.complete(network)
+                    activeNetwork = network
+                    manager.bindProcessToNetwork(network)
+                    if (!result.isCompleted) {
+                        result.complete(network)
+                    } else {
+                        L.i(TAG, "camera AP network re-available, process re-bound")
+                    }
+                }
+
+                override fun onLost(network: Network) {
+                    if (activeNetwork == network) {
+                        activeNetwork = null
+                        // allow-runcatching: non-suspending ConnectivityManager callback cleanup
+                        runCatching { manager.bindProcessToNetwork(null) }
+                        L.w(TAG, "camera AP network lost, process unbound")
+                    }
                 }
 
                 override fun onUnavailable() {
-                    result.completeExceptionally(WifiJoinException("user dismissed or network unavailable"))
+                    if (!result.isCompleted) {
+                        result.completeExceptionally(WifiJoinException("user dismissed or network unavailable"))
+                    }
                 }
             }
             // If the phone already sits on the camera AP (manual join or a
@@ -82,6 +101,73 @@ class WifiLink(private val context: Context) {
             activeNetwork = network
             L.i(TAG, "camera AP joined, process bound")
             network
+        }
+
+    /**
+     * Silently reuses an already-associated camera Wi-Fi network without
+     * showing any OS dialog. Returns true if the process is bound to [ssid].
+     */
+    fun bindExistingCameraNetwork(ssid: String): Boolean {
+        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val existing = findExistingCameraNetwork(manager, ssid) ?: return false
+        manager.bindProcessToNetwork(existing)
+        activeNetwork = existing
+        return true
+    }
+
+    /** True when this process currently holds a live bound camera Wi-Fi network. */
+    fun hasBoundNetwork(): Boolean {
+        val network = activeNetwork ?: return false
+        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val alive = manager.getNetworkCapabilities(network)
+            ?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        if (!alive) {
+            activeNetwork = null
+            // allow-runcatching: non-suspending cleanup on stale network handle
+            runCatching { manager.bindProcessToNetwork(null) }
+        }
+        return alive
+    }
+
+    /**
+     * Triggers a best-effort Wi-Fi scan so a rebooted camera AP is discovered
+     * while the phone is sitting on another Wi-Fi network. Callers must
+     * throttle calls to stay within Android's 4 scans / 2 min foreground cap.
+     */
+    @Suppress("DEPRECATION")
+    fun requestScan(): Boolean {
+        val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE)
+            as android.net.wifi.WifiManager
+        // allow-runcatching: non-suspending best-effort system scan request
+        return runCatching { wifiManager.startScan() }.getOrDefault(false)
+    }
+
+    /**
+     * True when [ssid] appears in Wi-Fi scan results observed at or after
+     * [minTimestampUs] (boot-relative microseconds, matching [ScanResult.timestamp])
+     * and within [MAX_SCAN_AGE_US].
+     */
+    @SuppressLint("MissingPermission") // ACCESS_FINE_LOCATION already granted before connect
+    fun isCameraApVisibleSince(ssid: String, minTimestampUs: Long): Boolean {
+        val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE)
+            as android.net.wifi.WifiManager
+        val nowUs = android.os.SystemClock.elapsedRealtimeNanos() / NANOS_PER_MICRO
+        // allow-runcatching: non-suspending system scan query
+        val results = runCatching { wifiManager.scanResults }.getOrNull().orEmpty()
+        return results.any { result ->
+            val ageUs = nowUs - result.timestamp
+            result.ssidName() == ssid &&
+                result.timestamp >= minTimestampUs &&
+                ageUs in 0L..MAX_SCAN_AGE_US
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun android.net.wifi.ScanResult.ssidName(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            wifiSsid?.bytes?.toString(Charsets.UTF_8).orEmpty()
+        } else {
+            SSID.orEmpty()
         }
 
     /** Finds an already-connected Wi-Fi network whose SSID matches the camera. */
@@ -126,5 +212,7 @@ class WifiLink(private val context: Context) {
 
         /** System dialog + DHCP can be slow on OEM builds; generous but bounded. */
         const val JOIN_TIMEOUT_MS = 90_000L
+        const val NANOS_PER_MICRO = 1_000L
+        const val MAX_SCAN_AGE_US = 20_000_000L
     }
 }

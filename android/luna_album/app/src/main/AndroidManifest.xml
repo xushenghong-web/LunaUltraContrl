@@ -10,9 +10,10 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Android 要求 FINE 必须与 COARSE 成对申请 -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- CHANGE_NETWORK_STATE/ACCESS_WIFI_STATE: WifiNetworkSpecifier 连相机 AP（FR-002） -->
+    <!-- CHANGE_NETWORK_STATE/ACCESS_WIFI_STATE/CHANGE_WIFI_STATE: 连相机 AP 及断连后主动扫描回连（FR-002/010） -->
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <!-- ACCESS_NETWORK_STATE: 查询已连接网络以复用相机 AP（WifiLink 降级路径） -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- INTERNET: 相机 TCP 6666 会话 + HTTP 80 文件下载（FR-003/007/008） -->

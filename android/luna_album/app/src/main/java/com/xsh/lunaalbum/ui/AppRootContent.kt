@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -91,7 +92,9 @@ fun AppRootContent(
 ) {
     val albumState by albumViewModel.uiState.collectAsStateWithLifecycle()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableIntStateOf(TAB_ALBUM) }
+    var showVpnDialog by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val inPreview = selectedTab == TAB_ALBUM &&
         albumState.previewIndex != null &&
@@ -116,8 +119,11 @@ fun AppRootContent(
                     selectedTab = selectedTab,
                     albumState = albumState,
                     settingsState = settingsState,
-                    onConnect = { ensurePermissions { albumViewModel.onConnect() } },
-                    onReconnect = albumViewModel::onReconnect,
+                    onConnect = {
+                        guardAgainstVpn(context, container.mockMode, { showVpnDialog = true }) {
+                            ensurePermissions { albumViewModel.onConnect() }
+                        }
+                    },
                     onSelectToggle = albumViewModel::onSelectToggle,
                     onStorageToggle = albumViewModel::onStorageToggle,
                     onStrategyToggle = albumViewModel::onStrategyToggle,
@@ -136,6 +142,7 @@ fun AppRootContent(
             }
         }
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+        VpnWarningHost(visible = showVpnDialog, onDismiss = { showVpnDialog = false })
     }
 }
 
@@ -206,7 +213,6 @@ private fun TabHost(
     albumState: AlbumUiState,
     settingsState: SettingsUiState,
     onConnect: () -> Unit,
-    onReconnect: () -> Unit,
     onSelectToggle: () -> Unit,
     onStorageToggle: () -> Unit,
     onStrategyToggle: () -> Unit,
@@ -226,7 +232,6 @@ private fun TabHost(
         TAB_ALBUM -> AlbumScreen(
             state = albumState,
             onConnect = { L.breadcrumb("btn_connect click"); onConnect() },
-            onReconnect = { L.breadcrumb("btn_reconnect click"); onReconnect() },
             onSelectToggle = { L.breadcrumb("btn_select click"); onSelectToggle() },
             onStorageToggle = { L.breadcrumb("btn_storage click"); onStorageToggle() },
             onStrategyToggle = { L.breadcrumb("btn_strategy click"); onStrategyToggle() },

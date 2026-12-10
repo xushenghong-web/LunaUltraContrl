@@ -20,10 +20,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -63,6 +65,7 @@ class CameraSession(
     private val frameSequences = AtomicInteger(0)
 
     private var greeting = CompletableDeferred<Unit>()
+    private var sessionEnded = CompletableDeferred<Unit>()
     private var jobs = listOf<Job>()
 
     @Volatile
@@ -87,9 +90,14 @@ class CameraSession(
      * staying open (media.md: without it the server answers 401).
      */
     @Suppress("ThrowsCount") // each throw maps to one session-phase failure
-    suspend fun runOnce(callbacks: Callbacks): DeviceInfo {
+    suspend fun runOnce(
+        callbacks: Callbacks,
+        connectTimeoutMs: Long = DEFAULT_CONNECT_TIMEOUT_MS,
+        stabilizeMs: Long = 0L,
+    ): DeviceInfo {
         this.callbacks = callbacks
         greeting = CompletableDeferred()
+        sessionEnded = CompletableDeferred()
         parser.reset()
         pending.clear()
 
@@ -97,37 +105,20 @@ class CameraSession(
         // subscribe BEFORE connect: SharedFlow has no replay, so the camera's
         // first bytes after TCP accept would otherwise be dropped
         val receiveJob = scope.launch { receiveLoop() }
-        jobs = listOf(receiveJob)
-        transport.connect()
-        // fw 1.2.7 field matrix (2026-12-09): preface alone -> EOF at 5 s;
-        // preface + cmd 8 -> RST at 5 s; beat loop -> RST at 6 s; the
-        // downloader's verbatim two frames (heartbeat seq 0F + cmd 8
-        // [48,15,11] id 0x80000001) are the ONLY traffic that kept the link
-        // open (2+ min). Send those, then probe whether the nginx file
-        // server answers — that is what the album app actually needs.
+        val closeWatcher = scope.launch {
+            transport.onClosed.first()
+            L.i(TAG, "transport closed signal received")
+            markEnded()
+        }
+        jobs = listOf(receiveJob, closeWatcher)
+        transport.connect(connectTimeoutMs)
         transport.send(downloaderAuth1)
         transport.send(downloaderAuth2)
         L.i(TAG, "downloader-auth frames sent (link holder)")
+        val reqTimeout = if (stabilizeMs > 0L) STABILITY_REQUEST_TIMEOUT_MS else REQUEST_TIMEOUT_MS
         try {
-            callbacks.onPhase(Phase.Authorizing)
-            val info = Luna.parseDeviceReply(
-                request(Luna.CMD_GET_OPTIONS, Luna.getOptionsBody(listOf(Luna.OPT_MODEL, Luna.OPT_FIRMWARE))).body,
-            ) ?: throw IOException("Device info reply missing")
-            require(MODEL_PREFIX in info.model) { "Unexpected model: ${info.model}" }
-
-            val authStatus = Luna.parseAuthorizationStatus(
-                request(Luna.CMD_CHECK_AUTHORIZATION, Luna.checkAuthBody(identity)).body,
-            )
-            require(authStatus == AUTH_STATUS_OK) {
-                "TCP authorization failed (status $authStatus); run the BLE bootstrap first"
-            }
-
-            val heartbeatJob = scope.launch { heartbeatLoop() }
-            jobs = listOf(receiveJob, heartbeatJob)
-
-            callbacks.onPhase(Phase.EnteringMedia)
-            request(Luna.CMD_SET_ACCESS_CAMERA_FILE_STATE, Luna.mediaLibraryBody())
-
+            val info = negotiateSession(callbacks, reqTimeout, receiveJob, closeWatcher)
+            verifyReconnectStability(stabilizeMs)
             connected = true
             callbacks.onPhase(Phase.Connected)
             callbacks.onConnected(info)
@@ -139,6 +130,66 @@ class CameraSession(
             jobs = emptyList()
             transport.disconnect()
         }
+    }
+
+    private suspend fun negotiateSession(
+        callbacks: Callbacks,
+        reqTimeoutMs: Long,
+        receiveJob: Job,
+        closeWatcher: Job,
+    ): DeviceInfo {
+        callbacks.onPhase(Phase.Authorizing)
+        val info = Luna.parseDeviceReply(
+            request(
+                Luna.CMD_GET_OPTIONS,
+                Luna.getOptionsBody(listOf(Luna.OPT_MODEL, Luna.OPT_FIRMWARE)),
+                reqTimeoutMs,
+            ).body,
+        ) ?: throw IOException("Device info reply missing")
+        require(MODEL_PREFIX in info.model) { "Unexpected model: ${info.model}" }
+
+        val authStatus = Luna.parseAuthorizationStatus(
+            request(Luna.CMD_CHECK_AUTHORIZATION, Luna.checkAuthBody(identity), reqTimeoutMs).body,
+        )
+        require(authStatus == AUTH_STATUS_OK) {
+            "TCP authorization failed (status $authStatus); run the BLE bootstrap first"
+        }
+
+        val heartbeatJob = scope.launch { heartbeatLoop() }
+        jobs = listOf(receiveJob, closeWatcher, heartbeatJob)
+
+        callbacks.onPhase(Phase.EnteringMedia)
+        request(Luna.CMD_SET_ACCESS_CAMERA_FILE_STATE, Luna.mediaLibraryBody(), reqTimeoutMs)
+        return info
+    }
+
+    /**
+     * Guards auto-reconnect against dying-camera shutdown windows: when the
+     * camera powers off, its TCP daemon can briefly accept one last handshake
+     * before Wi-Fi/SoC cuts power 2-4 s later. Wait [stabilizeMs] (aborting
+     * immediately on socket close) and verify live device + file-list replies
+     * before declaring the session [Phase.Connected].
+     */
+    private suspend fun verifyReconnectStability(stabilizeMs: Long) {
+        if (stabilizeMs <= 0L) return
+        L.i(TAG, "verifying reconnect stability (${stabilizeMs}ms)")
+        val endedEarly = withTimeoutOrNull(stabilizeMs) { sessionEnded.await() } != null
+        ensureSessionOpen(!endedEarly, "session dropped during reconnect stability window")
+        val info = Luna.parseDeviceReply(
+            request(
+                Luna.CMD_GET_OPTIONS,
+                Luna.getOptionsBody(listOf(Luna.OPT_MODEL, Luna.OPT_FIRMWARE)),
+                STABILITY_REQUEST_TIMEOUT_MS,
+            ).body,
+        ) ?: throw IOException("stability probe: device info reply missing")
+        require(MODEL_PREFIX in info.model) { "Unexpected model: ${info.model}" }
+        request(Luna.CMD_GET_FILEINFO_LIST, ByteArray(0), STABILITY_REQUEST_TIMEOUT_MS)
+        ensureSessionOpen(true, "session dropped right after stability probe")
+        L.i(TAG, "reconnect stability verified")
+    }
+
+    private fun ensureSessionOpen(extraCondition: Boolean, reason: String) {
+        if (!extraCondition || sessionEnded.isCompleted) throw IOException(reason)
     }
 
     /**
@@ -161,7 +212,11 @@ class CameraSession(
     }
 
     /** Sends a UCD2 command and awaits its reply; media commands ride on this. */
-    internal suspend fun request(code: Int, body: ByteArray): Ucd2Message = requestMutex.withLock {
+    internal suspend fun request(
+        code: Int,
+        body: ByteArray,
+        timeoutMs: Long = REQUEST_TIMEOUT_MS,
+    ): Ucd2Message = requestMutex.withLock {
         val identifier = messageIds.get() % 0x3FFFFFFE + 1
         messageIds.set(identifier)
         val sequence = frameSequences.getAndIncrement() and 0xFF
@@ -170,12 +225,12 @@ class CameraSession(
         try {
             transport.send(Ucd2.encodePlainFrame(sequence, code, identifier, body))
             val reply = try {
-                withTimeout(REQUEST_TIMEOUT_MS) { deferred.await() }
+                withTimeout(timeoutMs) { deferred.await() }
             } catch (error: kotlinx.coroutines.TimeoutCancellationException) {
                 // runProvisioning rethrows CancellationException unchanged, so a
                 // bare request timeout would silently kill the connect job and
                 // leave the UI stuck on "连接中…" (field-found 2026-12-09).
-                throw IOException("camera did not answer command $code within ${REQUEST_TIMEOUT_MS}ms")
+                throw IOException("camera did not answer command $code within ${timeoutMs}ms")
             }
             if (reply.code != Luna.REPLY_OK) {
                 throw IOException("camera rejected command $code (code ${reply.code})")
@@ -187,8 +242,13 @@ class CameraSession(
     }
 
     fun close() {
-        connected = false
+        markEnded()
         scope.cancel()
+    }
+
+    private fun markEnded() {
+        connected = false
+        if (!sessionEnded.isCompleted) sessionEnded.complete(Unit)
     }
 
     // ---- wire --------------------------------------------------------------
@@ -232,19 +292,21 @@ class CameraSession(
             }
         } catch (error: IOException) {
             L.w(TAG, "heartbeat loop ended: ${error.message}")
+            markEnded()
         }
     }
 
-    /** Holds the session open after Connected (heartbeat loop runs in [jobs]). */
+    /** Holds the session open until [close], transport EOF/timeout, or heartbeat failure. */
     private suspend fun holdOpen() {
-        while (connected) delay(HOLD_POLL_MS)
+        sessionEnded.await()
     }
 
     private companion object {
         const val TAG = "CameraSession"
+        const val DEFAULT_CONNECT_TIMEOUT_MS = 6_000L
         const val REQUEST_TIMEOUT_MS = 12_000L
+        const val STABILITY_REQUEST_TIMEOUT_MS = 4_000L
         const val HEARTBEAT_INTERVAL_MS = 2_000L
-        const val HOLD_POLL_MS = 1_000L
         const val AUTH_STATUS_OK = 0L
     }
 }

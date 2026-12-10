@@ -49,7 +49,6 @@ import com.xsh.lunaalbum.core.ui.TestTags
 import com.xsh.lunaalbum.core.ui.theme.Error
 import com.xsh.lunaalbum.core.ui.theme.LunaAlbumTheme
 import com.xsh.lunaalbum.core.ui.theme.Primary
-import com.xsh.lunaalbum.core.ui.theme.RecPillText
 import com.xsh.lunaalbum.feature.connect.ConnectScreen
 
 /**
@@ -60,7 +59,6 @@ import com.xsh.lunaalbum.feature.connect.ConnectScreen
 fun AlbumScreen(
     state: AlbumUiState,
     onConnect: () -> Unit,
-    onReconnect: () -> Unit,
     onSelectToggle: () -> Unit,
     onStorageToggle: () -> Unit,
     onStrategyToggle: () -> Unit,
@@ -81,7 +79,6 @@ fun AlbumScreen(
         AlbumView.Connected, AlbumView.Offline ->
             LibraryArea(
                 state = state,
-                onReconnect = onReconnect,
                 onSelectToggle = onSelectToggle,
                 onStorageToggle = onStorageToggle,
                 onStrategyToggle = onStrategyToggle,
@@ -103,7 +100,6 @@ fun AlbumScreen(
 @Composable
 private fun LibraryArea(
     state: AlbumUiState,
-    onReconnect: () -> Unit,
     onSelectToggle: () -> Unit,
     onStorageToggle: () -> Unit,
     onStrategyToggle: () -> Unit,
@@ -125,12 +121,18 @@ private fun LibraryArea(
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding(),
     ) {
-        StatusRow(state, onReconnect)
+        StatusRow(state)
         Box(Modifier.weight(WEIGHT_FILL)) {
-            when (state.catalog.state) {
-                ListState.LOADING -> ListHint(stringResource(R.string.list_loading), TestTags.LIST_LOADING)
-                ListState.EMPTY -> ListHint(stringResource(R.string.list_empty), TestTags.LIST_EMPTY)
-                ListState.OK -> MediaGrid(
+            when {
+                state.view == AlbumView.Offline -> ListHint(
+                    text = offlineHintText(state.control),
+                    tag = TestTags.LIST_EMPTY,
+                )
+                state.catalog.state == ListState.LOADING ->
+                    ListHint(stringResource(R.string.list_loading), TestTags.LIST_LOADING)
+                state.catalog.state == ListState.EMPTY ->
+                    ListHint(stringResource(R.string.list_empty), TestTags.LIST_EMPTY)
+                else -> MediaGrid(
                     state = state,
                     onTileTap = onTileTap,
                     onDragSelectStart = onDragSelectStart,
@@ -142,7 +144,7 @@ private fun LibraryArea(
             }
         }
         TransferPanel(state.transfers)
-        if (state.selectMode) {
+        if (state.selectMode && state.view == AlbumView.Connected) {
             SelectionBar(state, onSelectAll, onDownload, onDelete = { deleteDialog = true })
         }
         ToolsRow(state, onSelectToggle, onStorageToggle, onStrategyToggle)
@@ -158,9 +160,9 @@ private fun LibraryArea(
     }
 }
 
-/** UI-SPEC p2-top：连接点 + 状态文本（断连时追加“立即重连”）+ 文件数。 */
+/** UI-SPEC p2-top：连接点 + 状态文本 + 文件数。 */
 @Composable
-private fun StatusRow(state: AlbumUiState, onReconnect: () -> Unit) {
+private fun StatusRow(state: AlbumUiState) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -175,22 +177,11 @@ private fun StatusRow(state: AlbumUiState, onReconnect: () -> Unit) {
         )
         Spacer(Modifier.size(8.dp))
         Text(
-            text = stringResource(
-                if (state.view == AlbumView.Offline) R.string.link_offline else R.string.link_connected,
-            ),
+            text = linkStatusText(state),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag(TestTags.LINK_TEXT),
         )
-        if (state.view == AlbumView.Offline) {
-            Spacer(Modifier.size(8.dp))
-            ToolChip(
-                text = stringResource(R.string.btn_reconnect),
-                warn = true,
-                tag = TestTags.BTN_RECONNECT,
-                onClick = onReconnect,
-            )
-        }
         Spacer(Modifier.weight(WEIGHT_FILL))
         if (state.catalog.state == ListState.OK) {
             Text(
@@ -202,6 +193,26 @@ private fun StatusRow(state: AlbumUiState, onReconnect: () -> Unit) {
         }
     }
 }
+
+@Composable
+private fun linkStatusText(state: AlbumUiState): String {
+    if (state.view != AlbumView.Offline) return stringResource(R.string.link_connected)
+    val attempt = state.control.reconnectAttempt
+    val max = state.control.reconnectMax
+    return if (attempt > 0 && max > 0) {
+        stringResource(R.string.link_offline_progress, attempt, max)
+    } else {
+        stringResource(R.string.link_offline)
+    }
+}
+
+@Composable
+private fun offlineHintText(control: com.xsh.lunaalbum.core.device.ControlState): String =
+    if (control.reconnectAttempt > 0 && control.reconnectMax > 0) {
+        stringResource(R.string.list_offline_reconnecting, control.reconnectAttempt, control.reconnectMax)
+    } else {
+        stringResource(R.string.list_offline_waiting)
+    }
 
 @Composable
 private fun ListHint(text: String, tag: String) {
@@ -396,14 +407,13 @@ private fun ToolChip(
     tag: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    warn: Boolean = false,
 ) {
     OutlinedButton(
         onClick = onClick,
         shape = RoundedCornerShape(CHIP_RADIUS_PERCENT),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = if (warn) RecPillText else MaterialTheme.colorScheme.onSurface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         contentPadding = PaddingValues(0.dp),
         modifier = modifier
@@ -421,21 +431,21 @@ private fun AlbumConnectedPreview() {
     LunaAlbumTheme {
         AlbumScreen(
             state = AlbumUiState(view = AlbumView.Connected, catalog = previewCatalog()),
-            onConnect = {}, onReconnect = {}, onSelectToggle = {}, onStorageToggle = {},
+            onConnect = {}, onSelectToggle = {}, onStorageToggle = {},
             onStrategyToggle = {}, onSelectAll = {}, onTileTap = {}, onDragSelectStart = {},
             onDragSelectMove = {}, onDragSelectEnd = {}, onDownload = {}, onDeleteConfirm = {},
         )
     }
 }
 
-/** 断连态预览（红色点 + 立即重连）。 */
+/** 断连态预览（红色点 + 后台探查提示）。 */
 @Preview(name = "P1 offline", widthDp = 360, heightDp = 696, showBackground = true)
 @Composable
 private fun AlbumOfflinePreview() {
     LunaAlbumTheme {
         AlbumScreen(
             state = AlbumUiState(view = AlbumView.Offline, control = ControlState(offline = true)),
-            onConnect = {}, onReconnect = {}, onSelectToggle = {}, onStorageToggle = {},
+            onConnect = {}, onSelectToggle = {}, onStorageToggle = {},
             onStrategyToggle = {}, onSelectAll = {}, onTileTap = {}, onDragSelectStart = {},
             onDragSelectMove = {}, onDragSelectEnd = {}, onDownload = {}, onDeleteConfirm = {},
         )

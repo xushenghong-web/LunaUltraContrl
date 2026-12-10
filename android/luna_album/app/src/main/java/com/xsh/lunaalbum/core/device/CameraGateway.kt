@@ -58,6 +58,8 @@ data class ProvisionSteps(
 data class ControlState(
     val firmware: String = "",
     val offline: Boolean = false,
+    val reconnectAttempt: Int = 0,
+    val reconnectMax: Int = 0,
 )
 
 /** One-shot user-visible outcomes; ViewModels map them to strings. */
@@ -76,4 +78,6 @@ object FailureKeys {
     const val WIFI_CONNECT = "err_wifi_connect"
     const val TCP_CONNECT = "err_tcp_connect"
     const val PERMISSION = "err_permission"
+    const val VPN_ACTIVE = "err_vpn_active"
+    const val RECONNECT_TIMEOUT = "err_reconnect_timeout"
 }

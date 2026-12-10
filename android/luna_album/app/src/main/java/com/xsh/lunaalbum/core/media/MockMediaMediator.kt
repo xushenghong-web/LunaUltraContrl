@@ -52,6 +52,11 @@ class MockMediaMediator(
         }
     }
 
+    override fun clear() {
+        loadJob?.cancel()
+        mutableCatalog.value = MediaCatalogState(state = ListState.EMPTY, files = emptyList())
+    }
+
     override fun setLocation(sd: Boolean) {
         L.i(TAG, "mock setLocation(sd=$sd)")
     }

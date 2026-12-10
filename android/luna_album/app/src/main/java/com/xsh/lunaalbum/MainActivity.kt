@@ -74,6 +74,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        if (isFinishing) {
+            (application as LunaApplication).container.gateway.shutdown()
+        }
+        super.onDestroy()
+    }
+
     /**
      * Runs [onGranted] once BLE/location permissions are granted. Also requests
      * media read permissions once so MediaStore recognizes files downloaded

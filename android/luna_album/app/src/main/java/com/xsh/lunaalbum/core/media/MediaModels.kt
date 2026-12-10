@@ -96,6 +96,9 @@ interface MediaMediator {
     /** Reloads the file list for the current storage location (FR-004). */
     fun refresh()
 
+    /** Clears visible catalog items immediately on camera disconnect (FR-010). */
+    fun clear() {}
+
     /** Switches source location (FR-013). */
     fun setLocation(sd: Boolean)
 

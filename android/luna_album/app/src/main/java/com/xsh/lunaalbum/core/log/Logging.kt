@@ -61,6 +61,9 @@ object L {
     @Volatile
     private var minPriority: Int = Log.INFO
 
+    @Volatile
+    internal var logcatEnabled: Boolean = true
+
     private val ring = ArrayDeque<String>()
     private val timestamp = DateTimeFormatter.ofPattern(PATTERN_TIMESTAMP)
     private var writer: FileLogWriter? = null
@@ -92,7 +95,7 @@ object L {
         val line = "$stamp ${priorityChar(priority)}/$tag: $msg" +
             (tr?.let { " | ${it.javaClass.simpleName}: ${it.message}" } ?: "")
         // logcat 按级别过滤；环形缓冲与文件始终全量——breadcrumb 在 release 也要能进 crash 文件
-        if (priority >= minPriority) {
+        if (logcatEnabled && priority >= minPriority) {
             Log.println(priority, tag, if (tr == null) msg else "$msg\n${Log.getStackTraceString(tr)}")
         }
         synchronized(ring) {

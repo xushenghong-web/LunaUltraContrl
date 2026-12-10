@@ -220,6 +220,8 @@ private fun errorText(key: String): String = when (key) {
     FailureKeys.TCP_CONNECT -> stringResource(R.string.err_tcp_connect)
     FailureKeys.PERMISSION -> stringResource(R.string.err_permission)
     FailureKeys.NEED_CONFIRM -> stringResource(R.string.err_need_confirm)
+    FailureKeys.VPN_ACTIVE -> stringResource(R.string.err_vpn_active)
+    FailureKeys.RECONNECT_TIMEOUT -> stringResource(R.string.err_reconnect_timeout)
     else -> stringResource(R.string.err_ble_gatt)
 }
 

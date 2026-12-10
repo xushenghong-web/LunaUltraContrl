@@ -19,8 +19,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,12 +54,20 @@ enum class AlbumView { Disconnected, Connecting, Connected, Offline }
 class AlbumViewModel(
     private val gateway: CameraGateway,
     private val media: MediaMediator,
-    settingsStore: SettingsStore,
+    initialStrategyRaw: Boolean = true,
 ) : ViewModel() {
 
-    private val tools = MutableStateFlow(
-        ToolsState(strategyRaw = settingsStore.downloadStrategy == SettingsStore.STRATEGY_RAW),
+    constructor(
+        gateway: CameraGateway,
+        media: MediaMediator,
+        settingsStore: SettingsStore,
+    ) : this(
+        gateway = gateway,
+        media = media,
+        initialStrategyRaw = settingsStore.downloadStrategy == SettingsStore.STRATEGY_RAW,
     )
+
+    private val tools = MutableStateFlow(ToolsState(strategyRaw = initialStrategyRaw))
 
     private var dragSession: DragSession? = null
 
@@ -89,12 +95,21 @@ class AlbumViewModel(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIBE_STOP_MS), AlbumUiState())
 
     init {
-        // m_load_list trigger: entering Connected reloads the catalog (FR-004)
+        // FR-004 / FR-010: entering Connected reloads the catalog; leaving
+        // Connected (disconnect/reconnecting/timeout) immediately clears
+        // preview, selection, and visible media tiles.
         viewModelScope.launch {
-            gateway.phase
-                .filter { it == AppPhase.Connected }
-                .distinctUntilChanged()
-                .collect { media.refresh() }
+            gateway.phase.collect { phase ->
+                when (phase) {
+                    AppPhase.Connected -> media.refresh()
+                    AppPhase.Reconnecting, AppPhase.Idle, AppPhase.Failed -> {
+                        dragSession = null
+                        tools.update { it.copy(previewIndex = null, selectMode = false, selected = emptySet()) }
+                        media.clear()
+                    }
+                    AppPhase.Provisioning -> Unit
+                }
+            }
         }
     }
 

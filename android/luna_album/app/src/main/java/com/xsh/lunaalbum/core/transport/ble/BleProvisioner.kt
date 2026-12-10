@@ -46,6 +46,7 @@ object BleSpec {
 
     const val WRITE_TIMEOUT_MS = 10_000L
     const val REPLY_TIMEOUT_MS = 15_000L
+    const val PROBE_REPLY_TIMEOUT_MS = 2_500L
     const val GREETING_TIMEOUT_MS = 5_000L
     const val APPROVAL_TIMEOUT_MS = 120_000L
     const val CONNECT_TIMEOUT_MS = 30_000L
@@ -76,6 +77,11 @@ class GattSession(private val context: Context) {
     /** AES-128-GCM session key; null until the cmd 241 exchange completes. */
     @Volatile
     var key: ByteArray? = null
+
+    /** True while the underlying GATT link reports STATE_CONNECTED. */
+    @Volatile
+    var isConnected: Boolean = false
+        private set
 
     private val parser = Reassembler()
     private val pending = ConcurrentHashMap<Int, CompletableDeferred<Ucd2Message>>()
@@ -122,16 +128,20 @@ class GattSession(private val context: Context) {
                     when (newState) {
                         BluetoothProfile.STATE_CONNECTED ->
                             if (status == BluetoothGatt.GATT_SUCCESS) {
+                                isConnected = true
                                 connectedDeferred.complete(Unit)
                                 // Request shorter BLE connection interval (7.5–15ms) to speed up
                                 // service discovery, MTU negotiation, and provisioning commands.
                                 g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
                                 g.discoverServices()
                             } else {
+                                isConnected = false
                                 fail(BleException("GATT status $status"))
                             }
-                        BluetoothProfile.STATE_DISCONNECTED ->
+                        BluetoothProfile.STATE_DISCONNECTED -> {
+                            isConnected = false
                             fail(BleException("GATT disconnected (status $status)"))
+                        }
                     }
                 }
 
@@ -331,7 +341,12 @@ class GattSession(private val context: Context) {
      * Sends one command and awaits its correlated reply; throws
      * [CameraRejectException] when the reply code is not 200.
      */
-    suspend fun request(code: Int, body: ByteArray = ByteArray(0), encrypted: Boolean = false): Ucd2Message =
+    suspend fun request(
+        code: Int,
+        body: ByteArray = ByteArray(0),
+        encrypted: Boolean = false,
+        timeoutMs: Long = BleSpec.REPLY_TIMEOUT_MS,
+    ): Ucd2Message =
         requestMutex.withLock {
             val currentKey = key
             require(!encrypted || currentKey != null) { "No negotiated key" }
@@ -352,9 +367,9 @@ class GattSession(private val context: Context) {
             try {
                 writeChunked(packet)
                 val reply = try {
-                    withTimeout(BleSpec.REPLY_TIMEOUT_MS) { deferred.await() }
+                    withTimeout(timeoutMs) { deferred.await() }
                 } catch (error: kotlinx.coroutines.TimeoutCancellationException) {
-                    throw BleException("no reply to cmd $code within ${BleSpec.REPLY_TIMEOUT_MS}ms")
+                    throw BleException("no reply to cmd $code within ${timeoutMs}ms")
                 }
                 if (reply.code != Luna.REPLY_OK) {
                     throw CameraRejectException("Camera response ${reply.code} to command $code")
@@ -407,6 +422,7 @@ class GattSession(private val context: Context) {
     // ---- teardown ---------------------------------------------------------
 
     fun close() {
+        isConnected = false
         runCatching { gatt?.disconnect() }
         runCatching { gatt?.close() }
         gatt = null
@@ -452,24 +468,37 @@ class BleProvisioner(private val context: Context) {
         val wifi: com.xsh.lunaalbum.core.protocol.WifiCredentials,
     )
 
+    /** Cached Wi-Fi + firmware from an earlier successful bootstrap on this phone. */
+    data class CachedHint(
+        val wifi: com.xsh.lunaalbum.core.protocol.WifiCredentials,
+        val firmware: String = "",
+    )
+
     /** Held GATT link of the last keep-open provisioning (fw 1.2.7 anchor experiment). */
     @Volatile
     private var heldSession: GattSession? = null
 
     /**
-     * fw 1.2.7 field evidence (2026-12-09): the camera drops Wi-Fi/TCP clients
-     * exactly 5 s after connect when the BLE link is gone — the official app
-     * and OpenCine keep Bluetooth open through the whole session. [keepOpen]
-     * leaves the GATT link up; call [release] when the session ends.
+     * fw 1.2.7 field evidence (2026-12-09/10):
+     * 1. The camera drops Wi-Fi/TCP clients 5 s after connect when the BLE link
+     *    is gone — [keepOpen] holds the GATT link open for the TCP session.
+     * 2. After an earlier app session exits on fw 1.2.7, the camera's Wi-Fi AP
+     *    stays up and BLE GATT still connects/heartbeats, but BE81 stops
+     *    answering new cmd 8 probes until camera reboot. When [cachedWifi] is
+     *    present, we probe cmd 8 briefly and fall back to [cachedWifi] while
+     *    keeping the BLE GATT anchor alive.
      */
     suspend fun provision(
         device: BluetoothDevice,
         identity: String,
         onStage: (Stage) -> Unit = {},
         keepOpen: Boolean = false,
+        cachedHint: CachedHint? = null,
     ): Result {
+        release()
         val session = GattSession(context)
         if (keepOpen) heldSession = session
+        var completed = false
         try {
             L.i(TAG, "GATT connect start")
             session.connect(device)
@@ -478,57 +507,111 @@ class BleProvisioner(private val context: Context) {
             session.awaitGreeting() // tolerate silence, like the reference
             L.i(TAG, "greeting phase done")
 
-            val info = Luna.parseDeviceReply(
-                session.request(Luna.CMD_GET_OPTIONS, Luna.getOptionsBody(listOf(48, 15, 30))).body,
-            )
+            val info = probeDeviceInfo(session, cachedHint)
+            if (info == null && cachedHint != null) {
+                L.w(TAG, "BLE cmd 8 silent (fw 1.2.7 post-session); keeping GATT anchor and using cached Wi-Fi")
+                onStage(Stage.WIFI_CREDENTIALS)
+                completed = true
+                return Result(
+                    com.xsh.lunaalbum.core.protocol.DeviceInfo(EXPECTED_MODEL, "", cachedHint.firmware),
+                    cachedHint.wifi,
+                )
+            }
             requireNotNull(info) { "Device info reply missing" }
-            require(info.model == EXPECTED_MODEL) { "Unexpected model: ${info.model}" }
-
-            val schemes = Proto.encryptionSchemes(
-                session.request(Luna.CMD_ENCRYPT_CAPABILITY_QUERY).body,
-            )
-            require(Scheme3.SCHEME_ID in schemes) { "Camera lacks scheme 3: $schemes" }
-
-            onStage(Stage.KEY_EXCHANGE)
-            val (privateKey, publicPoint) = Scheme3.generateKeyPair()
-            val keyReply = Luna.parseKeyExchangeReply(
-                session.request(Luna.CMD_ENCRYPT_KEY_EXCHANGE, Luna.keyExchangeBody(publicPoint)).body,
-            )
-            require(keyReply.errorCode == Scheme3.ENCRYPT_ERROR_NONE) {
-                "Key exchange error ${keyReply.errorCode}"
-            }
-            val peer = requireNotNull(keyReply.peerPoint) { "Camera public point missing" }
-            val sessionKey = Scheme3.deriveSessionKey(privateKey, peer)
-            session.key = sessionKey
-
-            // Encrypted readback proves the derived key before anything secret flows
-            val encryptedInfo = Luna.parseDeviceReply(
-                session.request(Luna.CMD_GET_OPTIONS, Luna.getOptionsBody(listOf(48, 30)), encrypted = true).body,
-            )
-            require(encryptedInfo?.model == info.model) { "Encrypted identity mismatch" }
-
-            val authStatus = Luna.parseAuthorizationStatus(
-                session.request(Luna.CMD_CHECK_AUTHORIZATION, Luna.checkAuthBody(identity)).body,
-            )
-            if (authStatus == AUTH_STATUS_NEW_IDENTITY) {
-                onStage(Stage.AWAITING_APPROVAL)
-                session.request(Luna.CMD_REQUEST_AUTHORIZATION, Luna.requestAuthorizationBody())
-                session.awaitApproval()
-            }
-
-            onStage(Stage.WIFI_CREDENTIALS)
-            val wifi = Luna.parseWifiReply(
-                session.request(
-                    Luna.CMD_GET_OPTIONS,
-                    Luna.getOptionsBody(listOf(Luna.OPT_WIFI_INFORMATION, 37, 43)),
-                    encrypted = true,
-                ).body,
-            )
-            requireNotNull(wifi) { "No Wi-Fi credentials in reply" }
-            return Result(info, wifi)
+            val result = completeProvisioning(session, info, identity, onStage)
+            completed = true
+            return result
         } finally {
-            if (!keepOpen) session.close()
+            if (!keepOpen || !completed) {
+                session.close()
+                if (heldSession === session) heldSession = null
+            }
         }
+    }
+
+    private suspend fun probeDeviceInfo(
+        session: GattSession,
+        cachedHint: CachedHint?,
+    ): com.xsh.lunaalbum.core.protocol.DeviceInfo? {
+        val timeout = if (cachedHint != null) BleSpec.PROBE_REPLY_TIMEOUT_MS else BleSpec.REPLY_TIMEOUT_MS
+        val outcome = suspendRunCatching {
+            val reply = session.request(
+                code = Luna.CMD_GET_OPTIONS,
+                body = Luna.getOptionsBody(listOf(48, 15, 30)),
+                timeoutMs = timeout,
+            )
+            Luna.parseDeviceReply(reply.body)
+        }
+        return outcome.getOrElse { error ->
+            if (cachedHint != null && error is BleException && "no reply to cmd 8" in (error.message ?: "")) {
+                null
+            } else {
+                throw error
+            }
+        }
+    }
+
+    private suspend fun completeProvisioning(
+        session: GattSession,
+        info: com.xsh.lunaalbum.core.protocol.DeviceInfo,
+        identity: String,
+        onStage: (Stage) -> Unit,
+    ): Result {
+        require(info.model == EXPECTED_MODEL) { "Unexpected model: ${info.model}" }
+
+        val schemes = Proto.encryptionSchemes(
+            session.request(Luna.CMD_ENCRYPT_CAPABILITY_QUERY).body,
+        )
+        require(Scheme3.SCHEME_ID in schemes) { "Camera lacks scheme 3: $schemes" }
+
+        onStage(Stage.KEY_EXCHANGE)
+        val (privateKey, publicPoint) = Scheme3.generateKeyPair()
+        val keyReply = Luna.parseKeyExchangeReply(
+            session.request(Luna.CMD_ENCRYPT_KEY_EXCHANGE, Luna.keyExchangeBody(publicPoint)).body,
+        )
+        require(keyReply.errorCode == Scheme3.ENCRYPT_ERROR_NONE) {
+            "Key exchange error ${keyReply.errorCode}"
+        }
+        val peer = requireNotNull(keyReply.peerPoint) { "Camera public point missing" }
+        session.key = Scheme3.deriveSessionKey(privateKey, peer)
+
+        val encryptedInfo = Luna.parseDeviceReply(
+            session.request(Luna.CMD_GET_OPTIONS, Luna.getOptionsBody(listOf(48, 30)), encrypted = true).body,
+        )
+        require(encryptedInfo?.model == info.model) { "Encrypted identity mismatch" }
+
+        val authStatus = Luna.parseAuthorizationStatus(
+            session.request(Luna.CMD_CHECK_AUTHORIZATION, Luna.checkAuthBody(identity)).body,
+        )
+        if (authStatus == AUTH_STATUS_NEW_IDENTITY) {
+            onStage(Stage.AWAITING_APPROVAL)
+            session.request(Luna.CMD_REQUEST_AUTHORIZATION, Luna.requestAuthorizationBody())
+            session.awaitApproval()
+        }
+
+        onStage(Stage.WIFI_CREDENTIALS)
+        val wifi = Luna.parseWifiReply(
+            session.request(
+                Luna.CMD_GET_OPTIONS,
+                Luna.getOptionsBody(listOf(Luna.OPT_WIFI_INFORMATION, 37, 43)),
+                encrypted = true,
+            ).body,
+        )
+        requireNotNull(wifi) { "No Wi-Fi credentials in reply" }
+        return Result(info, wifi)
+    }
+
+    /** True when a kept-open BLE anchor link is still connected. */
+    fun isAnchorConnected(): Boolean = heldSession?.isConnected == true
+
+    /** Re-establishes only the BLE GATT anchor when the camera hard-rebooted. */
+    suspend fun reconnectAnchor(device: BluetoothDevice) {
+        release()
+        val session = GattSession(context)
+        suspendRunCatching { session.connect(device) }
+            .onFailure { session.close() }
+            .getOrThrow()
+        heldSession = session
     }
 
     /** Drops the held GATT link (see [provision] keepOpen). */
